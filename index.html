@@ -24,7 +24,7 @@
   if(localStorage.getItem("welldone-images")==="0")d.setAttribute("data-images","off");
   if(localStorage.getItem("welldone-big-buttons")==="1")d.setAttribute("data-buttons","big");
   var accent=localStorage.getItem("welldone-accent");
-  if(accent==="red"||accent==="green")d.setAttribute("data-accent",accent);
+  if(accent==="red"||accent==="green"||accent==="black"||accent==="gray"||accent==="blue")d.setAttribute("data-accent",accent);
   if(localStorage.getItem("welldone-photo-size")==="large")d.setAttribute("data-photo-size","large");
   if(localStorage.getItem("welldone-cart-bar")==="0")d.setAttribute("data-cartbar","off");
   if(localStorage.getItem("welldone-wa-float")==="0")d.setAttribute("data-wafloat","off");
@@ -122,7 +122,8 @@
     --neon-price:0 0 7px rgba(var(--accent-rgb),.16);
     --neon-line-glow:0 0 6px rgba(255,46,136,.22);
   }
-  /* settings: site accent colour (orange default / red / green) — the
+  /* settings: site accent colour (orange default / red / green / black /
+     gray / blue) — the
      whole palette above is built on --orange/--grad-*, so swapping these
      variables recolours buttons, prices and glows everywhere at once */
   html[data-accent="red"]{
@@ -155,6 +156,65 @@
     --neon-done:0 0 7px rgba(21,163,74,.25);
     --neon-price:0 0 7px rgba(21,163,74,.18);
   }
+  /* black: buttons go black with white text; on the dark theme the
+     text-side accent flips to white so prices/headings stay readable */
+  html[data-accent="black"]{
+    --orange:#f2f2f2;--orange-2:#ffffff;
+    --grad-a:#3d3d3d;--grad-b:#0a0a0a;--accent-ink:#ffffff;
+    --accent-rgb:242,242,242;--accent2-rgb:255,255,255;
+    --icon-bg:rgba(255,255,255,.13);--since-bg:rgba(255,255,255,.07);
+    --neon-done:0 0 10px rgba(255,255,255,.45),0 0 20px rgba(255,46,136,.25);
+    --neon-price:0 0 11px rgba(255,255,255,.35),0 0 18px rgba(255,46,136,.14);
+    --neon-logo:0 0 0 1px rgba(255,255,255,.35),0 0 16px rgba(255,255,255,.3),-5px 0 16px rgba(0,163,255,.22),5px 0 16px rgba(255,46,136,.28);
+  }
+  html[data-theme="light"][data-accent="black"]{
+    --orange:#141414;--orange-2:#000000;
+    --icon-bg:rgba(0,0,0,.09);--since-bg:rgba(0,0,0,.06);
+    --neon-done:0 0 7px rgba(0,0,0,.25);
+    --neon-price:0 0 7px rgba(0,0,0,.18);
+  }
+  /* a few spots use --grad-a as text on a dark surface; with a black
+     gradient that text turns white instead */
+  html[data-accent="black"] .splash-name b,
+  html[data-accent="black"] .mv-count,
+  html[data-accent="black"] .mv-thumb.is-active{color:#fff}
+  html[data-accent="black"] .cb-cta{color:#fff;background:rgba(255,255,255,.18)}
+  html[data-theme="dark"][data-accent="black"] .game-overlay .final-score{color:#fff}
+  html[data-accent="gray"]{
+    --orange:#c7ccd4;--orange-2:#e8ebef;
+    --grad-a:#dde1e8;--grad-b:#9aa1ad;--accent-ink:#1a1d22;
+    --accent-rgb:199,204,212;--accent2-rgb:221,225,232;
+    --icon-bg:rgba(199,204,212,.14);--since-bg:rgba(199,204,212,.08);
+    --neon-done:0 0 10px rgba(199,204,212,.55),0 0 20px rgba(255,46,136,.25);
+    --neon-price:0 0 11px rgba(199,204,212,.35),0 0 18px rgba(255,46,136,.14);
+    --neon-logo:0 0 0 1px rgba(221,225,232,.4),0 0 16px rgba(199,204,212,.35),-5px 0 16px rgba(0,163,255,.22),5px 0 16px rgba(255,46,136,.28);
+  }
+  html[data-theme="light"][data-accent="gray"]{
+    --orange:#4b5563;--orange-2:#374151;
+    --icon-bg:rgba(75,85,99,.12);--since-bg:rgba(75,85,99,.09);
+    --neon-done:0 0 7px rgba(75,85,99,.25);
+    --neon-price:0 0 7px rgba(75,85,99,.18);
+  }
+  html[data-accent="blue"]{
+    --orange:#35b6ff;--orange-2:#8fdcff;
+    --grad-a:#4fc3ff;--grad-b:#0077e6;--accent-ink:#032a47;
+    --accent-rgb:53,182,255;--accent2-rgb:79,195,255;
+    --icon-bg:rgba(53,182,255,.14);--since-bg:rgba(53,182,255,.09);
+    --neon-done:0 0 10px rgba(53,182,255,.65),0 0 20px rgba(255,46,136,.3);
+    --neon-price:0 0 11px rgba(53,182,255,.4),0 0 18px rgba(255,46,136,.16);
+    --neon-logo:0 0 0 1px rgba(79,195,255,.4),0 0 16px rgba(53,182,255,.4),-5px 0 16px rgba(0,163,255,.22),5px 0 16px rgba(255,46,136,.28);
+  }
+  html[data-theme="light"][data-accent="blue"]{
+    --orange:#0069c0;--orange-2:#00579e;
+    --icon-bg:rgba(0,119,230,.12);--since-bg:rgba(0,119,230,.09);
+    --neon-done:0 0 7px rgba(0,119,230,.25);
+    --neon-price:0 0 7px rgba(0,119,230,.18);
+  }
+  /* cart count sits on a near-black pill; in light theme the new
+     accents' dark --orange-2 would vanish on it */
+  html[data-theme="light"][data-accent="black"] .cart-count,
+  html[data-theme="light"][data-accent="gray"] .cart-count,
+  html[data-theme="light"][data-accent="blue"] .cart-count{color:#fff}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth;font-size:15px}
   html[data-font="small"]{font-size:13px}
@@ -1179,6 +1239,9 @@
   .swatch-orange{background:linear-gradient(135deg,#ffb300,#ff8a00)}
   .swatch-red{background:linear-gradient(135deg,#ff7a59,#e0321c)}
   .swatch-green{background:linear-gradient(135deg,#3ddc74,#15a34a)}
+  .swatch-black{background:linear-gradient(135deg,#4a4a4a,#000000)}
+  .swatch-gray{background:linear-gradient(135deg,#dde1e8,#9aa1ad)}
+  .swatch-blue{background:linear-gradient(135deg,#4fc3ff,#0077e6)}
   .reset-btn{
     width:100%;min-height:48px;border-radius:12px;padding:10px 14px;
     border:1.5px solid var(--closed-border);background:var(--closed-bg);
@@ -1686,6 +1749,9 @@
             <button type="button" class="seg-opt" data-accent-choice="orange" aria-pressed="true"><span class="swatch swatch-orange" aria-hidden="true"></span>برتقالي</button>
             <button type="button" class="seg-opt" data-accent-choice="red" aria-pressed="false"><span class="swatch swatch-red" aria-hidden="true"></span>أحمر</button>
             <button type="button" class="seg-opt" data-accent-choice="green" aria-pressed="false"><span class="swatch swatch-green" aria-hidden="true"></span>أخضر</button>
+            <button type="button" class="seg-opt" data-accent-choice="black" aria-pressed="false"><span class="swatch swatch-black" aria-hidden="true"></span>أسود</button>
+            <button type="button" class="seg-opt" data-accent-choice="gray" aria-pressed="false"><span class="swatch swatch-gray" aria-hidden="true"></span>رمادي</button>
+            <button type="button" class="seg-opt" data-accent-choice="blue" aria-pressed="false"><span class="swatch swatch-blue" aria-hidden="true"></span>أزرق</button>
           </div>
         </div>
         <div class="set-group">
@@ -1975,7 +2041,7 @@ var SHOW_CART_BAR=true, SHOW_WA_FLOAT=true;
 try{
   BIG_BUTTONS=localStorage.getItem("welldone-big-buttons")==="1";
   var savedAccent=localStorage.getItem("welldone-accent");
-  if(savedAccent==="red"||savedAccent==="green") ACCENT=savedAccent;
+  if(savedAccent==="red"||savedAccent==="green"||savedAccent==="black"||savedAccent==="gray"||savedAccent==="blue") ACCENT=savedAccent;
   var savedSort=localStorage.getItem("welldone-sort");
   if(savedSort==="asc"||savedSort==="desc") SORT_MODE=savedSort;
   if(localStorage.getItem("welldone-photo-size")==="large") PHOTO_SIZE="large";
@@ -2138,7 +2204,7 @@ var STR_EN={
 "إظهار الصور":"Show Photos",
 "اقفلها لو النت ضعيف، المنيو يفتح أسرع من غير صور":"Turn off on a weak connection — the menu loads faster without photos",
 "لون الموقع":"Site Color","اختار لون التمييز اللي يعجبك.":"Pick the accent color you like.",
-"برتقالي":"Orange","أحمر":"Red","أخضر":"Green",
+"برتقالي":"Orange","أحمر":"Red","أخضر":"Green","أسود":"Black","رمادي":"Gray","أزرق":"Blue",
 "ترتيب الأصناف حسب السعر":"Sort Items by Price","الافتراضي":"Default",
 "الأرخص أولاً":"Cheapest First","الأغلى أولاً":"Most Expensive First",
 "حجم صور المنيو":"Menu Photo Size","صغيرة":"Small","كبيرة":"Large",
@@ -3935,7 +4001,9 @@ document.querySelectorAll("[data-accent-choice]").forEach(function(b){
     else document.documentElement.setAttribute("data-accent",ACCENT);
     paintSettings();
     toast(t("لون الموقع بقى ","Site color is now ")+
-      (ACCENT==="red" ? t("أحمر","Red") : ACCENT==="green" ? t("أخضر","Green") : t("برتقالي","Orange")));
+      (ACCENT==="red" ? t("أحمر","Red") : ACCENT==="green" ? t("أخضر","Green")
+      : ACCENT==="black" ? t("أسود","Black") : ACCENT==="gray" ? t("رمادي","Gray")
+      : ACCENT==="blue" ? t("أزرق","Blue") : t("برتقالي","Orange")));
   });
 });
 document.querySelectorAll("[data-sort-choice]").forEach(function(b){
