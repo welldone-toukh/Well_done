@@ -323,6 +323,21 @@
     font-weight:800;font-size:.95rem;text-decoration:none;
   }
   .btn-ghost .num{direction:ltr;unicode-bidi:embed}
+  /* «ثبّت التطبيق» sits with «اطلب دلوقتي» and «اتصل بينا» at the same
+     size, in the blue accent; hidden once the site runs as the installed app */
+  .btn-install{
+    display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:10px 17px;border-radius:12px;
+    border:1px solid rgba(0,163,255,.65);
+    background:linear-gradient(135deg,rgba(0,163,255,.16),rgba(0,163,255,.06));
+    color:var(--ink);font-weight:800;font-size:.95rem;white-space:nowrap;
+    box-shadow:0 0 14px rgba(0,163,255,.18);
+  }
+  .btn-install svg{width:18px;height:18px;flex:none;stroke:var(--blue);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .btn-install:hover{border-color:var(--blue)}
+  .btn-install:active{transform:scale(.97)}
+  .btn-install:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .btn-install[hidden]{display:none}
+  html[data-app="installed"] .btn-install{display:none}
   .hero-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;color:var(--muted);font-weight:700;font-size:.88rem}
   .hero-meta span{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap}
   .hero-meta svg{width:16px;height:16px;stroke:var(--orange-2);flex:none}
@@ -1263,22 +1278,6 @@
   .menu-btn:hover{border-color:var(--orange)}
   .menu-btn:active{transform:scale(.97)}
   .menu-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
-  /* «ثبّت التطبيق» shortcut in the header, between «عرض المنيو» and the
-     game icon; hidden once the site runs as the installed app */
-  .install-head-btn{
-    display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 12px;
-    border:1.5px solid rgba(0,163,255,.65);border-radius:999px;
-    background:linear-gradient(135deg,rgba(0,163,255,.16),rgba(0,163,255,.06));
-    color:var(--ink);font-weight:900;font-size:.88rem;white-space:nowrap;
-    box-shadow:0 0 14px rgba(0,163,255,.18);
-  }
-  .install-head-btn svg{width:17px;height:17px;flex:none;stroke:var(--blue);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-  .install-head-btn:hover{border-color:var(--blue)}
-  .install-head-btn:active{transform:scale(.97)}
-  .install-head-btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-  .install-head-btn[hidden]{display:none}
-  html[data-app="installed"] .install-head-btn{display:none}
-  .install-label-short{display:none}
   /* gaming-pad icon button (no label) beside «عرض المنيو» in the header */
   .game-btn{
     display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:0;flex:none;
@@ -1397,14 +1396,9 @@
     .top-actions{gap:4px}
     .menu-btn{gap:4px;padding:6px 7px;font-size:12.5px}
     .menu-btn svg{width:15px;height:15px}
-    /* install shortcut joins the row: its label shortens to «ثبّت» */
-    .install-head-btn{gap:4px;padding:6px 8px;font-size:12.5px;min-height:38px}
-    .install-head-btn svg{width:15px;height:15px}
-    .install-label-full{display:none}
-    .install-label-short{display:inline}
     .game-btn{width:38px;height:38px;min-height:38px}
     .game-btn svg{width:19px;height:19px}
-    /* logo + menu + install + play icon + cart share the row: wordmark steps aside */
+    /* logo + menu + play icon + cart share the row: wordmark steps aside */
     .brand .name{display:none}
     .cart-btn{gap:4px;padding:6px 7px}
     .mv-arrow{width:38px;height:38px}
@@ -1418,10 +1412,6 @@
     .brand .name{display:none}
   }
   @media (max-width:359px){
-    /* narrowest phones: the install shortcut keeps its icon only, so
-       «عرض المنيو» and the cart keep their labels */
-    .install-head-btn{width:38px;padding:6px 0;justify-content:center}
-    .install-label-short{display:none}
     .top-in{gap:4px}
     .hamburger{width:36px;height:36px}
     .brand img{width:32px;height:32px}
@@ -1790,10 +1780,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         <span>عرض المنيو</span>
       </button>
-      <button class="install-head-btn js-install-btn" id="headerInstallBtn" type="button" aria-label="ثبّت الموقع كتطبيق على جهازك" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-        <span class="install-label-full">ثبّت التطبيق</span><span class="install-label-short">ثبّت</span>
-      </button>
       <button class="game-btn" id="openGameBtn" type="button" aria-label="افتح قسم الألعاب" title="اللعب" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pad-body" d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.8l.9 4A3 3 0 0 0 5.9 17c.8 0 1.5-.4 2-1l1.2-1.5h5.8L16.1 16c.5.6 1.2 1 2 1a3 3 0 0 0 2.9-2.2l.9-4A4.7 4.7 0 0 0 17.3 5z"/><path class="pad-dpad" d="M6 9.2h3.6M7.8 7.4v3.6"/><circle class="pad-a" cx="15.4" cy="8.6" r="1.25"/><circle class="pad-b" cx="18.2" cy="11.4" r="1.25"/></svg>
       </button>
@@ -1820,6 +1806,10 @@
         <div class="hero-cta">
           <a class="btn-primary" href="#menu">اطلب دلوقتي</a>
           <a class="btn-ghost" href="tel:+201013064019">اتصل بينا <span class="num">01013064019</span></a>
+          <button class="btn-install js-install-btn" id="heroInstallBtn" type="button" aria-label="ثبّت الموقع كتطبيق على جهازك" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>ثبّت التطبيق</span>
+          </button>
         </div>
         <div class="hero-meta">
           <span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> قبل مجمع مدارس طوخ</span>
@@ -5167,11 +5157,11 @@ document.addEventListener("visibilitychange",function(){
   var buttons=Array.prototype.slice.call(document.querySelectorAll(".js-install-btn"));
 
   function markInstalled(){
-    /* the header shortcut disappears once installed; the side-menu and
+    /* the hero button disappears once installed; the side-menu and
        footer buttons stay, marked as installed */
     document.documentElement.setAttribute("data-app","installed");
     buttons.forEach(function(b){
-      if(b.id==="headerInstallBtn") b.hidden=true;
+      if(b.id==="heroInstallBtn") b.hidden=true;
       b.disabled=true;
       b.setAttribute("aria-disabled","true");
       var label=b.querySelector(".meta");
