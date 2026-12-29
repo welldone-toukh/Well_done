@@ -119,11 +119,11 @@
       radial-gradient(420px 300px at 12% 96%,rgba(255,46,136,.2),transparent 62%),
       radial-gradient(340px 240px at 8% 6%,rgba(0,163,255,.16),transparent 60%),
       #160b06;
-    animation:splash-life 1.12s ease forwards;
+    animation:splash-life 2.2s ease forwards;
   }
-  .splash.is-done{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s linear .25s}
+  .splash.is-done{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s ease,visibility 0s linear .4s}
   @keyframes splash-life{
-    0%,68%{opacity:1;visibility:visible}
+    0%,82%{opacity:1;visibility:visible}
     100%{opacity:0;visibility:hidden;pointer-events:none}
   }
   .splash-inner{animation:splash-in .5s ease both}
@@ -774,10 +774,10 @@
   function dismiss(){
     if(gone)return;gone=true;
     splash.classList.add("is-done");
-    setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash);},300);
+    setTimeout(function(){if(splash.parentNode)splash.parentNode.removeChild(splash);},450);
   }
   splash.addEventListener("pointerdown",dismiss);
-  setTimeout(dismiss,1120);
+  setTimeout(dismiss,1800);
 })();
 </script>
 
