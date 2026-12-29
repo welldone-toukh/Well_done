@@ -1910,8 +1910,9 @@ function toast(msg){
   toastTimer=setTimeout(function(){t.classList.remove("show");},2200);
 }
 
-/* soft add-to-cart tone (WebAudio, no audio file): two sine notes,
-   880Hz then 1320Hz, about 0.35s with a gentle decay, low volume */
+/* soft add-to-cart tone (WebAudio, no audio file): a short gentle
+   low pop — one sine sweeping down from ~300Hz over ~0.18s with a
+   fast exponential decay, low volume */
 var SOUND_ON=true;
 try{ SOUND_ON=localStorage.getItem("welldone-sound")!=="0"; }catch(e){}
 var audioCtx=null;
@@ -1923,16 +1924,15 @@ function playAddSound(){
     if(!audioCtx) audioCtx=new AC();
     if(audioCtx.state==="suspended") audioCtx.resume();
     var now=audioCtx.currentTime;
-    [[880,0],[1320,0.12]].forEach(function(note){
-      var osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
-      osc.type="sine"; osc.frequency.value=note[0];
-      var start=now+note[1];
-      gain.gain.setValueAtTime(0.0001,start);
-      gain.gain.exponentialRampToValueAtTime(0.12,start+0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001,start+0.23);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(start); osc.stop(start+0.25);
-    });
+    var osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+    osc.type="sine";
+    osc.frequency.setValueAtTime(300,now);
+    osc.frequency.exponentialRampToValueAtTime(110,now+0.18);
+    gain.gain.setValueAtTime(0.0001,now);
+    gain.gain.exponentialRampToValueAtTime(0.18,now+0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001,now+0.18);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(now); osc.stop(now+0.2);
   }catch(e){}
 }
 
