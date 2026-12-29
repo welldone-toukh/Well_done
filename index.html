@@ -20,6 +20,8 @@
   if(lang==="en"){d.lang="en";d.dir="ltr";}
   var font=localStorage.getItem("welldone-font");
   if(font==="small"||font==="large")d.setAttribute("data-font",font);
+  if(localStorage.getItem("welldone-reduce-motion")==="1")d.setAttribute("data-motion","reduce");
+  if(localStorage.getItem("welldone-images")==="0")d.setAttribute("data-images","off");
   if(localStorage.getItem("welldone-theme-auto")==="1"){
     var h=parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",hourCycle:"h23"}).format(new Date()),10)%24;
     d.setAttribute("data-theme",(h>=18||h<6)?"dark":"light");
@@ -409,7 +411,7 @@
   /* card reveal: cards are visible by default; JS adds .cards-reveal only
      when IntersectionObserver is available and motion is allowed, and each
      card plays this fade/slide-up once as it scrolls into view */
-  html.cards-reveal .item.is-in{animation:card-in .55s cubic-bezier(.22,.61,.36,1) both}
+  html.cards-reveal .item.is-in:not(.reveal-done){animation:card-in .55s cubic-bezier(.22,.61,.36,1) both}
   @keyframes card-in{
     from{opacity:0;transform:translateY(18px)}
     to{opacity:1;transform:translateY(0)}
@@ -573,6 +575,14 @@
   .field .err{display:none;color:var(--error);font-weight:800;font-size:.86rem;margin-top:5px}
   .field.invalid input,.field.invalid textarea{border-color:var(--pink)}
   .field.invalid .err{display:block}
+  .fulfillment-box{margin:0 0 12px}
+  .pickup-note{
+    display:flex;gap:8px;align-items:flex-start;background:var(--since-bg);
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;
+    color:var(--muted);font-weight:700;font-size:.87rem;line-height:1.65;
+  }
+  .pickup-note[hidden]{display:none}
+  .pickup-note svg{width:19px;height:19px;flex:none;margin-top:2px;stroke:var(--orange-2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .saved-box{
     display:flex;align-items:center;gap:10px;flex-wrap:wrap;
     background:var(--since-bg);border:1px solid var(--line);border-radius:13px;
@@ -718,6 +728,8 @@
   .seg-opt:focus-visible,.switch:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
   .seg-opt .a-sm{font-size:.78rem}
   .seg-opt .a-lg{font-size:1.12rem}
+  .seg-opt svg{width:19px;height:19px;flex:none;stroke:var(--orange-2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .set-hint{color:var(--muted);font-weight:700;font-size:.8rem;line-height:1.55;margin:-3px 0 8px}
   .theme-opt:disabled{opacity:.45;cursor:default}
   .switch-row{
     display:flex;align-items:center;gap:10px;margin-top:11px;
@@ -843,6 +855,28 @@
     .splash-inner,.splash-line{animation:none}
     .album-steam{display:none}
   }
+  /* settings: reduce motion — same calm as the OS preference, plus the
+     splash screen is skipped entirely */
+  html[data-motion="reduce"]{scroll-behavior:auto}
+  html[data-motion="reduce"] .drawer,html[data-motion="reduce"] .side-menu,
+  html[data-motion="reduce"] .overlay,html[data-motion="reduce"] .toast,
+  html[data-motion="reduce"] .lightbox,html[data-motion="reduce"] .lightbox img,
+  html[data-motion="reduce"] .photo-btn img,html[data-motion="reduce"] body,
+  html[data-motion="reduce"] .side-item .chev,html[data-motion="reduce"] .album-slide,
+  html[data-motion="reduce"] .album-dot i{transition:none}
+  html[data-motion="reduce"].cards-reveal .item.is-in{animation:none}
+  html[data-motion="reduce"] .item img.thumb{transform:none !important;transition:none}
+  html[data-motion="reduce"] .cart-btn.bump,
+  html[data-motion="reduce"] .album-slide.is-active .photo-btn img,
+  html[data-motion="reduce"] .open-badge.is-open i{animation:none}
+  html[data-motion="reduce"] .splash{display:none}
+  html[data-motion="reduce"] .album-steam{display:none}
+  /* settings: photos off for a weak connection — the album goes away and
+     menu cards render without thumbnails (JS skips the <img> too, so the
+     photos are not downloaded at all) */
+  html[data-images="off"] .hero-media{display:none}
+  html[data-images="off"] .hero-in{grid-template-columns:minmax(0,640px)}
+  html[data-images="off"] .item .photo-btn{display:none}
 </style>
 </head>
 <body>
@@ -859,6 +893,10 @@
 (function(){
   var splash=document.getElementById("splash");
   if(!splash)return;
+  if(document.documentElement.getAttribute("data-motion")==="reduce"){
+    if(splash.parentNode)splash.parentNode.removeChild(splash);
+    return;
+  }
   var gone=false;
   function dismiss(){
     if(gone)return;gone=true;
@@ -1093,7 +1131,14 @@
     <div id="cartUpsells"></div>
     <div id="cartSummary"></div>
     <form class="checkout" id="checkoutForm" novalidate>
-      <h3>بيانات التوصيل</h3>
+      <h3 id="checkoutTitle">بيانات التوصيل</h3>
+      <div class="fulfillment-box">
+        <p class="set-label">طريقة الاستلام</p>
+        <div class="seg-opts cols-2" role="group" aria-label="طريقة الاستلام">
+          <button type="button" class="seg-opt" data-fulfillment-choice="delivery" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>توصيل</button>
+          <button type="button" class="seg-opt" data-fulfillment-choice="pickup" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>استلام من المحل</button>
+        </div>
+      </div>
       <div class="field" id="f-name">
         <label for="custName">الاسم <span class="req">*</span></label>
         <input id="custName" type="text" autocomplete="name" placeholder="اسمك الكريم" />
@@ -1109,6 +1154,10 @@
         <textarea id="custAddress" rows="2" autocomplete="street-address" placeholder="الشارع، رقم العمارة، علامة مميزة…"></textarea>
         <span class="err">اكتب عنوان التوصيل بالتفصيل.</span>
       </div>
+      <p class="pickup-note" id="pickupNote" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
+        <span id="pickupNoteText">هتستلم طلبك من المحل — قبل مجمع مدارس طوخ. مش محتاج تكتب عنوان.</span>
+      </p>
       <div class="field">
         <label for="custNotes">ملاحظات على الطلب</label>
         <textarea id="custNotes" rows="2" placeholder="من غير تومية، سبايسي، … (اختياري)"></textarea>
@@ -1124,7 +1173,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.65-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.1 3.2 5.1 4.49.71.3 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.89 9.88m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg>
       ابعت الطلب على واتساب
     </button>
-    <p class="hint">هيتفتح واتساب برسالة جاهزة فيها طلبك وبياناتك.<br />رسوم التوصيل مش محسوبة هنا، والمطعم هيأكدها معاك.</p>
+    <p class="hint">هيتفتح واتساب برسالة جاهزة فيها طلبك وبياناتك.<span id="deliveryFeeHint"><br />رسوم التوصيل مش محسوبة هنا، والمطعم هيأكدها معاك.</span></p>
   </div>
 </aside>
 
@@ -1190,9 +1239,29 @@
             <button type="button" class="seg-opt" data-lang-choice="en" aria-pressed="false">English</button>
           </div>
         </div>
+        <div class="set-group">
+          <p class="set-label">طريقة الاستلام المفضلة</p>
+          <p class="set-hint">هنفتكر اختيارك ويظهر جاهز في طلبك الجاي.</p>
+          <div class="seg-opts cols-2" role="group" aria-label="طريقة الاستلام المفضلة">
+            <button type="button" class="seg-opt" data-fulfillment-choice="delivery" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>توصيل</button>
+            <button type="button" class="seg-opt" data-fulfillment-choice="pickup" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>استلام من المحل</button>
+          </div>
+        </div>
         <div class="switch-row">
           <span class="txt"><b>صوت عند إضافة صنف</b><small>نغمة خفيفة لما تضيف حاجة للسلة</small></span>
           <button type="button" class="switch" id="soundSwitch" role="switch" aria-checked="true" aria-label="صوت عند إضافة صنف"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <span class="txt"><b>تقليل الحركة</b><small>يقفل البخار وحركة الكروت وشاشة البداية، والألبوم يقف</small></span>
+          <button type="button" class="switch" id="reduceMotionSwitch" role="switch" aria-checked="false" aria-label="تقليل الحركة"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <span class="txt"><b>اهتزاز عند إضافة صنف</b><small>هزة خفيفة لما تضيف حاجة للسلة</small></span>
+          <button type="button" class="switch" id="vibrateSwitch" role="switch" aria-checked="true" aria-label="اهتزاز عند إضافة صنف"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <span class="txt"><b>إظهار الصور</b><small>اقفلها لو النت ضعيف، المنيو يفتح أسرع من غير صور</small></span>
+          <button type="button" class="switch" id="imagesSwitch" role="switch" aria-checked="true" aria-label="إظهار الصور"><i></i></button>
         </div>
       </section>
 
@@ -1347,6 +1416,27 @@ var PHONE_WA = "201013064019";
    restaurant can read them; only what the customer sees is translated. */
 var LANG = document.documentElement.lang==="en" ? "en" : "ar";
 function t(ar,en){ return LANG==="en" ? en : ar; }
+
+/* preferred fulfillment: "delivery" (default) or "pickup" from the
+   restaurant — chosen in Settings, pre-selected in checkout, and
+   updated whenever the customer changes it in either place */
+var FULFILLMENT="delivery";
+try{ if(localStorage.getItem("welldone-fulfillment")==="pickup") FULFILLMENT="pickup"; }catch(e){}
+
+/* settings: reduce motion (off by default), vibrate on add (on by
+   default) and show photos (on by default) — all remembered here */
+var REDUCE_MOTION=false, VIBRATE_ON=true, IMAGES_ON=true;
+try{
+  REDUCE_MOTION=localStorage.getItem("welldone-reduce-motion")==="1";
+  VIBRATE_ON=localStorage.getItem("welldone-vibrate")!=="0";
+  IMAGES_ON=localStorage.getItem("welldone-images")!=="0";
+}catch(e){}
+function motionReduced(){
+  return REDUCE_MOTION || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function vibrateOnAdd(){
+  if(VIBRATE_ON && navigator.vibrate){ try{ navigator.vibrate(15); }catch(e){} }
+}
 function currencyWord(){ return LANG==="en" ? "EGP" : "جنيه"; }
 
 var VARIANT_EN={"كريب":"Crepe","صاروخ":"Rocket","سنجل":"Single","دابل":"Double"};
@@ -1472,7 +1562,16 @@ var STR_EN={
 "الوضع الليلي التلقائي":"Automatic Dark Mode","يقلب ليلي من ٦ مساءً لـ٦ صباحًا بتوقيت مصر":"Dark from 6 PM to 6 AM, Egypt time",
 "حجم الخط":"Font Size","أ":"A","أ عادي":"A Normal","صغير":"Small","عادي":"Normal","كبير":"Large",
 "لغة الموقع":"Site Language","العربية":"العربية",
+"طريقة الاستلام المفضلة":"Preferred Delivery or Pickup",
+"هنفتكر اختيارك ويظهر جاهز في طلبك الجاي.":"We will remember your choice and have it ready on your next order.",
+"طريقة الاستلام":"Delivery or Pickup","توصيل":"Delivery","استلام من المحل":"Pickup at Restaurant",
 "صوت عند إضافة صنف":"Sound When Adding an Item","نغمة خفيفة لما تضيف حاجة للسلة":"A soft pop when you add something to your cart",
+"تقليل الحركة":"Reduce Motion",
+"يقفل البخار وحركة الكروت وشاشة البداية، والألبوم يقف":"Stops the steam, card animations and splash screen, and pauses the album",
+"اهتزاز عند إضافة صنف":"Vibrate When Adding an Item",
+"هزة خفيفة لما تضيف حاجة للسلة":"A light buzz when you add something to your cart",
+"إظهار الصور":"Show Photos",
+"اقفلها لو النت ضعيف، المنيو يفتح أسرع من غير صور":"Turn off on a weak connection — the menu loads faster without photos",
 "سلتك فاضية":"Your cart is empty","طلباتي السابقة":"My Previous Orders","اطلب تاني بضغطة":"Reorder in one tap",
 "آخر طلبات بعتّها من الموقع، محفوظة على جهازك بس. دوس «اطلب تاني» وهنرجّعها لك في السلة.":
 "Your latest orders from the site, saved on your device only. Tap “Reorder” and we will put them back in your cart.",
@@ -1564,7 +1663,8 @@ function trStr(s){
 var origText=new WeakMap(), origAttrs=new WeakMap();
 var DYNAMIC_IDS={menuSections:1,catNav:1,sideCats:1,cartLines:1,cartUpsells:1,cartSummary:1,
   ordersList:1,themeMeta:1,sideCartMeta:1,sideOrdersMeta:1,ratingLabel:1,savedNote:1,
-  thanksText:1,toast:1,albumLive:1,drawerCount:1,cartBarLabel:1,cartBarTotal:1};
+  thanksText:1,toast:1,albumLive:1,drawerCount:1,cartBarLabel:1,cartBarTotal:1,
+  checkoutTitle:1,pickupNote:1};
 function inDynamic(node){
   var el=node.nodeType===1?node:node.parentElement;
   while(el){
@@ -1831,7 +1931,7 @@ function renderMenu(){
   document.getElementById("menuSections").innerHTML = MENU.map(function(cat){
     var items = cat.items.map(function(it){
       var dName=dispName(it.name), dDesc=it.desc?dispDesc(it.desc):"";
-      var thumb = it.img
+      var thumb = (IMAGES_ON && it.img)
         ? '<button type="button" class="photo-btn" data-photo data-caption="'+esc(dName+(dDesc?" — "+dDesc:""))+'" aria-label="'+esc(t("اعرض صورة "+it.name+" بحجم كبير","View a large photo of "+dName))+'">' +
           '<img class="thumb" src="'+it.img+'" alt="'+esc(LANG==="en"?dName:(it.alt||it.name))+'" width="84" height="84" loading="lazy" decoding="async" /></button>'
         : "";
@@ -1872,13 +1972,22 @@ function renderMenu(){
 /* ---------- menu card reveal on scroll (once per card) ---------- */
 var revealObserver=null;
 function initCardReveal(){
-  var reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(reduceMotion || !("IntersectionObserver" in window)) return;
+  if(motionReduced() || !("IntersectionObserver" in window)){
+    document.documentElement.classList.remove("cards-reveal");
+    if(revealObserver){ revealObserver.disconnect(); revealObserver=null; }
+    return;
+  }
   var cards=document.querySelectorAll(".item");
   if(!cards.length) return;
   try{
-    document.documentElement.classList.add("cards-reveal");
     if(revealObserver) revealObserver.disconnect();
+    /* cards already on screen (e.g. motion just switched back on, or the
+       menu re-rendered for the photos toggle) appear at once, no flash */
+    cards.forEach(function(card){
+      var r=card.getBoundingClientRect();
+      if(r.top<window.innerHeight && r.bottom>0) card.classList.add("is-in","reveal-done");
+    });
+    document.documentElement.classList.add("cards-reveal");
     revealObserver=new IntersectionObserver(function(entries){
       entries.forEach(function(en){
         if(en.isIntersecting){
@@ -1942,6 +2051,7 @@ function addToCart(name, variant, price){
   else cart[key]={name:name, variant:variant, price:price, qty:1};
   renderCart();
   playAddSound();
+  vibrateOnAdd();
   toast(t("اتضافت: ","Added: ")+dispName(name)+(variant?" ("+dispVariant(variant)+")":""));
   var btn=document.getElementById("openCart");
   btn.classList.remove("bump");
@@ -2008,7 +2118,9 @@ function renderCart(){
     }).join("") + '</div></div>';
   summaryEl.innerHTML='<div class="totals">' +
     '<div class="row grand"><span>'+t("الإجمالي","Total")+'</span><b>'+money(tot.subtotal)+'</b></div>' +
-    '<p class="note">'+t("الإجمالي ده من غير رسوم التوصيل — المطعم هيأكد رسوم التوصيل معاك عند تأكيد الطلب.","This total does not include the delivery fee — the restaurant will confirm it with you when confirming your order.")+'</p></div>';
+    '<p class="note">'+(FULFILLMENT==="pickup"
+      ? t("هتستلم طلبك من المحل، فمفيش رسوم توصيل.","You will pick up your order at the restaurant, so there is no delivery fee.")
+      : t("الإجمالي ده من غير رسوم التوصيل — المطعم هيأكد رسوم التوصيل معاك عند تأكيد الطلب.","This total does not include the delivery fee — the restaurant will confirm it with you when confirming your order."))+'</p></div>';
 }
 
 /* ---------- interactions ---------- */
@@ -2180,6 +2292,49 @@ function initSectionObserver(){
 /* ---------- checkout -> WhatsApp ---------- */
 function setInvalid(id,bad){ document.getElementById(id).classList.toggle("invalid",bad); return !bad; }
 
+/* delivery / pickup: paint both toggles (Settings + checkout) and
+   swap the address field for the pickup note when picking up.
+   The typed address is kept, just hidden, so switching back to
+   delivery restores it as it was. */
+function paintFulfillment(){
+  var pickup=FULFILLMENT==="pickup";
+  document.querySelectorAll("[data-fulfillment-choice]").forEach(function(b){
+    var sel=b.dataset.fulfillmentChoice===FULFILLMENT;
+    b.classList.toggle("sel",sel);
+    b.setAttribute("aria-pressed",sel?"true":"false");
+  });
+  var title=document.getElementById("checkoutTitle");
+  if(title) title.textContent=pickup ? t("بيانات الاستلام","Pickup Details") : t("بيانات التوصيل","Delivery Details");
+  var addrField=document.getElementById("f-address");
+  if(addrField){
+    addrField.style.display=pickup ? "none" : "";
+    if(pickup) addrField.classList.remove("invalid");
+  }
+  var note=document.getElementById("pickupNote");
+  if(note){
+    note.hidden=!pickup;
+    document.getElementById("pickupNoteText").textContent=
+      t("هتستلم طلبك من المحل — قبل مجمع مدارس طوخ. مش محتاج تكتب عنوان.",
+        "You will pick up your order at the restaurant — before Toukh Schools Complex. No address needed.");
+  }
+  var feeHint=document.getElementById("deliveryFeeHint");
+  if(feeHint) feeHint.hidden=pickup;
+}
+function setFulfillment(choice){
+  if(choice!=="delivery" && choice!=="pickup") return;
+  if(choice===FULFILLMENT){ paintFulfillment(); return; }
+  FULFILLMENT=choice;
+  try{ localStorage.setItem("welldone-fulfillment",FULFILLMENT); }catch(e){}
+  paintFulfillment();
+  renderCart(); /* totals note mentions the delivery fee only for delivery */
+  toast(FULFILLMENT==="pickup"
+    ? t("طريقة الاستلام: من المحل","Pickup at the restaurant selected")
+    : t("طريقة الاستلام: توصيل","Delivery selected"));
+}
+document.querySelectorAll("[data-fulfillment-choice]").forEach(function(b){
+  b.addEventListener("click",function(){ setFulfillment(b.dataset.fulfillmentChoice); });
+});
+
 /* saved customer details (on the customer's own device only) */
 var CUSTOMER_KEY="welldone-customer";
 var CUSTOMER_FIELDS={custName:"name",custPhone:"phone",custAddress:"address",custNotes:"notes"};
@@ -2239,14 +2394,18 @@ document.getElementById("sendOrder").addEventListener("click",function(){
   var phone=document.getElementById("custPhone").value.replace(/[\s-]/g,"");
   var address=document.getElementById("custAddress").value.trim();
   var notes=document.getElementById("custNotes").value.trim();
+  var pickup=FULFILLMENT==="pickup";
   var ok=true;
   ok=setInvalid("f-name",!name)&&ok;
   ok=setInvalid("f-phone",!/^01\d{9}$/.test(phone))&&ok;
-  ok=setInvalid("f-address",!address)&&ok;
+  /* address is required for delivery only; pickup needs no address */
+  ok=setInvalid("f-address",!pickup&&!address)&&ok;
   if(!ok){
     var firstBad=document.querySelector(".field.invalid input,.field.invalid textarea");
     if(firstBad) firstBad.focus();
-    toast(t("كمّل بيانات التوصيل الأول","Please complete your delivery details first"));
+    toast(pickup
+      ? t("كمّل بياناتك الأول","Please complete your details first")
+      : t("كمّل بيانات التوصيل الأول","Please complete your delivery details first"));
     return;
   }
   saveCustomer();
@@ -2258,11 +2417,13 @@ document.getElementById("sendOrder").addEventListener("click",function(){
     msg.push((i+1)+") "+l.name+(l.variant?" ("+l.variant+")":"")+" × "+l.qty+" = "+moneyAr(l.qty*l.price));
   });
   msg.push("--------------------");
-  msg.push("الإجمالي (من غير رسوم التوصيل): "+moneyAr(tot.subtotal));
+  msg.push(pickup
+    ? "الإجمالي: "+moneyAr(tot.subtotal)
+    : "الإجمالي (من غير رسوم التوصيل): "+moneyAr(tot.subtotal));
   msg.push("");
   msg.push("الاسم: "+name);
   msg.push("الموبايل: "+phone);
-  msg.push("العنوان: "+address);
+  msg.push(pickup ? "الاستلام: من المحل" : "التوصيل إلى: "+address);
   if(notes) msg.push("ملاحظات: "+notes);
   var url="https://wa.me/"+PHONE_WA+"?text="+encodeURIComponent(msg.join("\n"));
   savePreviousOrder(lines,tot.subtotal);
@@ -2322,7 +2483,7 @@ document.getElementById("sideCats").addEventListener("click",function(e){
     runSearch();
   }
   closeSideMenu();
-  var reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduceMotion=motionReduced();
   requestAnimationFrame(function(){
     target.scrollIntoView({behavior:reduceMotion ? "auto" : "smooth",block:"start"});
     if(reduceMotion) return;
@@ -2490,13 +2651,14 @@ panelBtns.forEach(function(btn){
     if(willOpen){
       panel.hidden=false;
       btn.setAttribute("aria-expanded","true");
-      panel.scrollIntoView({block:"nearest",behavior:"smooth"});
+      panel.scrollIntoView({block:"nearest",behavior:motionReduced()?"auto":"smooth"});
     }
   });
 });
 
 /* light / dark theme + automatic dark mode (18:00-06:00 Africa/Cairo),
-   font size, language and add-sound — all remembered on this device */
+   font size, language, preferred delivery/pickup and add-sound —
+   all remembered on this device */
 var AUTO_THEME=false;
 try{ AUTO_THEME=localStorage.getItem("welldone-theme-auto")==="1"; }catch(e){}
 function cairoHour(){
@@ -2543,6 +2705,12 @@ function paintSettings(){
   if(autoSw) autoSw.setAttribute("aria-checked",AUTO_THEME?"true":"false");
   var soundSw=document.getElementById("soundSwitch");
   if(soundSw) soundSw.setAttribute("aria-checked",SOUND_ON?"true":"false");
+  var motionSw=document.getElementById("reduceMotionSwitch");
+  if(motionSw) motionSw.setAttribute("aria-checked",REDUCE_MOTION?"true":"false");
+  var vibrateSw=document.getElementById("vibrateSwitch");
+  if(vibrateSw) vibrateSw.setAttribute("aria-checked",VIBRATE_ON?"true":"false");
+  var imagesSw=document.getElementById("imagesSwitch");
+  if(imagesSw) imagesSw.setAttribute("aria-checked",IMAGES_ON?"true":"false");
   document.querySelectorAll("[data-font-choice]").forEach(function(b){
     var sel=b.dataset.fontChoice===currentFont();
     b.classList.toggle("sel",sel);
@@ -2553,6 +2721,7 @@ function paintSettings(){
     b.classList.toggle("sel",sel);
     b.setAttribute("aria-pressed",sel?"true":"false");
   });
+  paintFulfillment();
   refreshTheme();
 }
 document.getElementById("autoThemeSwitch").addEventListener("click",function(){
@@ -2588,6 +2757,33 @@ document.getElementById("soundSwitch").addEventListener("click",function(){
   if(SOUND_ON) playAddSound();
   toast(SOUND_ON ? t("صوت الإضافة اشتغل","Add sound is on") : t("صوت الإضافة اتقفل","Add sound is off"));
 });
+document.getElementById("reduceMotionSwitch").addEventListener("click",function(){
+  REDUCE_MOTION=!REDUCE_MOTION;
+  try{ localStorage.setItem("welldone-reduce-motion",REDUCE_MOTION?"1":"0"); }catch(e){}
+  if(REDUCE_MOTION) document.documentElement.setAttribute("data-motion","reduce");
+  else document.documentElement.removeAttribute("data-motion");
+  initCardReveal();
+  document.dispatchEvent(new Event("wd:motion"));
+  paintSettings();
+  toast(REDUCE_MOTION ? t("تقليل الحركة اشتغل","Reduce motion is on") : t("تقليل الحركة اتقفل","Reduce motion is off"));
+});
+document.getElementById("vibrateSwitch").addEventListener("click",function(){
+  VIBRATE_ON=!VIBRATE_ON;
+  try{ localStorage.setItem("welldone-vibrate",VIBRATE_ON?"1":"0"); }catch(e){}
+  paintSettings();
+  if(VIBRATE_ON) vibrateOnAdd();
+  toast(VIBRATE_ON ? t("الاهتزاز اشتغل","Vibration is on") : t("الاهتزاز اتقفل","Vibration is off"));
+});
+document.getElementById("imagesSwitch").addEventListener("click",function(){
+  IMAGES_ON=!IMAGES_ON;
+  try{ localStorage.setItem("welldone-images",IMAGES_ON?"1":"0"); }catch(e){}
+  if(IMAGES_ON) document.documentElement.removeAttribute("data-images");
+  else document.documentElement.setAttribute("data-images","off");
+  renderMenu();
+  document.dispatchEvent(new Event("wd:images"));
+  paintSettings();
+  toast(IMAGES_ON ? t("الصور ظهرت","Photos are on") : t("الصور اتقفلت — المنيو من غير صور","Photos are off — menu without photos"));
+});
 paintSettings();
 
 /* customer review -> WhatsApp */
@@ -2614,7 +2810,7 @@ document.getElementById("reviewForm").addEventListener("submit",function(e){
   e.preventDefault();
   if(!reviewRating){
     document.getElementById("reviewErr").classList.add("show");
-    document.getElementById("reviewStars").scrollIntoView({block:"nearest",behavior:"smooth"});
+    document.getElementById("reviewStars").scrollIntoView({block:"nearest",behavior:motionReduced()?"auto":"smooth"});
     if(starBtns[0]) starBtns[0].focus();
     return;
   }
@@ -2661,8 +2857,8 @@ document.getElementById("reviewAgain").addEventListener("click",function(){
   var focusPaused=false;
   var visible=true;
   var pausedUntil=0;
-  var reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var userPaused=!!reduceMotion;
+  var userPaused=false;
+  var motionPaused=motionReduced();
   var suppressClick=false;
 
   var dots=slides.map(function(slide,i){
@@ -2680,12 +2876,14 @@ document.getElementById("reviewAgain").addEventListener("click",function(){
   });
 
   function paintToggle(){
-    toggle.setAttribute("aria-pressed",userPaused?"true":"false");
-    toggle.setAttribute("aria-label",userPaused?t("شغّل الألبوم","Play the album"):t("أوقف الألبوم مؤقتاً","Pause the album"));
-    toggleIcon.setAttribute("d",userPaused?"M8 5v14l11-7z":"M7 5h3.5v14H7zM13.5 5H17v14h-3.5z");
+    var paused=userPaused || motionPaused;
+    toggle.setAttribute("aria-pressed",paused?"true":"false");
+    toggle.setAttribute("aria-label",paused?t("شغّل الألبوم","Play the album"):t("أوقف الألبوم مؤقتاً","Pause the album"));
+    toggleIcon.setAttribute("d",paused?"M8 5v14l11-7z":"M7 5h3.5v14H7zM13.5 5H17v14h-3.5z");
   }
 
   function loadSlideImage(i){
+    if(!IMAGES_ON) return;
     var slide=slides[((i%slides.length)+slides.length)%slides.length];
     var img=slide?slide.querySelector("img[data-src]"):null;
     if(img){ img.src=img.dataset.src; img.removeAttribute("data-src"); }
@@ -2709,7 +2907,7 @@ document.getElementById("reviewAgain").addEventListener("click",function(){
   }
 
   function canPlay(){
-    return !userPaused && !hoverPaused && !focusPaused && visible &&
+    return !userPaused && !motionPaused && IMAGES_ON && !hoverPaused && !focusPaused && visible &&
       !document.hidden && lightbox.hidden && Date.now()>=pausedUntil;
   }
   function stopTimer(){
@@ -2720,7 +2918,7 @@ document.getElementById("reviewAgain").addEventListener("click",function(){
     album.classList.toggle("is-paused",!visible || document.hidden);
     if(!canPlay()){
       var wait=pausedUntil-Date.now();
-      if(wait>0 && !userPaused && !hoverPaused && !focusPaused && visible && !document.hidden && lightbox.hidden){
+      if(wait>0 && !userPaused && !motionPaused && IMAGES_ON && !hoverPaused && !focusPaused && visible && !document.hidden && lightbox.hidden){
         timer=setTimeout(scheduleTimer,wait);
       }
       return;
@@ -2746,8 +2944,10 @@ document.getElementById("reviewAgain").addEventListener("click",function(){
     holdAfterInteraction();
   });
   toggle.addEventListener("click",function(){
-    userPaused=!userPaused;
-    if(!userPaused) pausedUntil=0;
+    /* pressing play here is an explicit choice, so it also lifts the
+       reduce-motion pause for the album until that setting changes */
+    if(userPaused || motionPaused){ userPaused=false; motionPaused=false; pausedUntil=0; }
+    else userPaused=true;
     paintToggle();
     restartTimer();
   });
@@ -2799,6 +2999,16 @@ document.getElementById("reviewAgain").addEventListener("click",function(){
   }
   document.addEventListener("visibilitychange",scheduleTimer);
   document.addEventListener("wd:lightbox",scheduleTimer);
+  document.addEventListener("wd:motion",function(){
+    motionPaused=motionReduced();
+    paintToggle();
+    scheduleTimer();
+  });
+  document.addEventListener("wd:images",function(){
+    if(IMAGES_ON){ loadSlideImage(index); loadSlideImage(index+1); }
+    paintToggle();
+    scheduleTimer();
+  });
 
   document.addEventListener("wd:lang",function(){
     dots.forEach(function(dot,i){
