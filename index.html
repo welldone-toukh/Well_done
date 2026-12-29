@@ -255,7 +255,8 @@
     font-weight:900;font-size:.95rem;border-radius:999px;padding:5px 12px;white-space:nowrap;
     box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(255,138,0,.5),0 0 24px rgba(255,46,136,.25);
   }
-  /* steam wisps over the album photo (decorative, CSS-only) */
+  /* steam wisps, first (brand) slide only — it lives inside that slide,
+     so it fades/hides with it on every other slide (decorative, CSS-only) */
   .album-steam{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
   .album-steam span{
     position:absolute;bottom:24%;width:32px;height:110px;border-radius:50%;
@@ -627,6 +628,31 @@
   .side-panel[hidden]{display:none}
   .side-panel h3{font-family:"Changa",sans-serif;font-size:1.08rem;margin:0 0 5px}
   .side-panel .panel-lead{color:var(--muted);font-weight:700;line-height:1.7;margin:0 0 11px;font-size:.89rem}
+  .side-cats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .side-cat{
+    display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 10px;
+    border:1px solid var(--line);border-radius:11px;background:var(--bg);
+    text-decoration:none;font-weight:800;font-size:.88rem;color:var(--ink);line-height:1.35;
+  }
+  .side-cat:nth-child(odd):last-child{grid-column:1/-1}
+  .side-cat svg{width:17px;height:17px;flex:none;stroke:var(--orange-2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .side-cat:hover{border-color:var(--orange)}
+  .side-cat:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
+  .orders-list{display:grid;gap:8px}
+  .orders-empty{text-align:center;color:var(--muted);font-weight:800;line-height:1.9;padding:14px 6px 8px;margin:0}
+  .order-card{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:11px 12px}
+  .order-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .order-date{font-weight:900;font-size:.9rem}
+  .order-total{color:var(--orange-2);font-weight:900;white-space:nowrap;text-shadow:var(--neon-price)}
+  .order-items{list-style:none;margin:0 0 10px;padding:0;color:var(--muted);font-weight:700;font-size:.87rem;line-height:1.85}
+  .reorder-btn{
+    width:100%;min-height:44px;padding:9px 14px;border-radius:11px;border:0;
+    background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;font-weight:900;font-size:.92rem;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .reorder-btn:active{transform:scale(.98)}
+  .reorder-btn svg{width:16px;height:16px;stroke:#1c0d02;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .reorder-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
   .theme-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .theme-opt{
     min-height:62px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);
@@ -833,6 +859,7 @@
                 <p class="album-brand-text"><span class="brand-en" dir="ltr">well done</span><span class="brand-ar">أصل الشاورما</span></p>
                 <p class="album-brand-sub">منذ 2020 — قبل مجمع مدارس طوخ</p>
               </div>
+              <div class="album-steam" aria-hidden="true"><span></span><span></span><span></span></div>
             </div>
             <div class="album-slide" data-label="وجبات شاورما عربي">
               <button type="button" class="photo-btn" data-photo data-caption="وجبات شاورما عربي" aria-label="اعرض صورة وجبات شاورما عربي بحجم كبير">
@@ -918,7 +945,6 @@
               </button>
               <div class="album-caption"><b>برجر دابل</b></div>
             </div>
-            <div class="album-steam" aria-hidden="true"><span></span><span></span><span></span></div>
             <div class="album-top">
               <span class="album-counter" id="albumCounter" aria-hidden="true">1 / 15</span>
               <button type="button" class="album-toggle" id="albumToggle" aria-label="أوقف الألبوم مؤقتاً" aria-pressed="false">
@@ -1051,6 +1077,18 @@
   </div>
   <div class="side-body">
     <nav class="side-nav" aria-label="قائمة الموقع">
+      <button type="button" class="side-item" data-panel-btn="menu" aria-expanded="false" aria-controls="panel-menu">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span>
+        أقسام المنيو
+        <span class="meta">روابط سريعة</span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <section class="side-panel" id="panel-menu" hidden aria-label="أقسام المنيو">
+        <h3>أقسام المنيو</h3>
+        <p class="panel-lead">دوس على القسم وتوصل له على طول.</p>
+        <div class="side-cats" id="sideCats"></div>
+      </section>
+
       <button type="button" class="side-item" data-panel-btn="settings" aria-expanded="false" aria-controls="panel-settings">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>
         الإعدادات
@@ -1078,10 +1116,28 @@
         <span class="meta" id="sideCartMeta">سلتك فاضية</span>
       </button>
 
+      <button type="button" class="side-item" data-panel-btn="orders" aria-expanded="false" aria-controls="panel-orders">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3.5 2"/></svg></span>
+        طلباتي السابقة
+        <span class="meta" id="sideOrdersMeta">اطلب تاني بضغطة</span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <section class="side-panel" id="panel-orders" hidden aria-label="طلباتي السابقة">
+        <h3>طلباتي السابقة</h3>
+        <p class="panel-lead">آخر طلبات بعتّها من الموقع، محفوظة على جهازك بس. دوس «اطلب تاني» وهنرجّعها لك في السلة.</p>
+        <div class="orders-list" id="ordersList"></div>
+      </section>
+
       <button type="button" class="side-item js-install-btn">
         <span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 7v7M9.5 11.5 12 14l2.5-2.5M10.5 18.5h3"/></svg></span>
         ثبّت الموقع كتطبيق
         <span class="meta">على شاشة موبايلك</span>
+      </button>
+
+      <button type="button" class="side-item" id="sideShareBtn">
+        <span class="ic"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></span>
+        شارك الموقع
+        <span class="meta">ابعت الرابط لصاحبك</span>
       </button>
 
       <button type="button" class="side-item" data-panel-btn="service" aria-expanded="false" aria-controls="panel-service">
@@ -1386,6 +1442,12 @@ var PLUS_SVG='<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-lin
 document.getElementById("catNav").innerHTML = MENU.map(function(cat,i){
   return '<a class="cat-chip'+(i===0?' active':'')+'" href="#cat-'+cat.id+'" data-cat="'+cat.id+'">' +
     '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat.icon]+'</svg>'+esc(cat.chip||cat.title)+'</a>';
+}).join("");
+
+/* quick links to every menu section, inside the hamburger side menu */
+document.getElementById("sideCats").innerHTML = MENU.map(function(cat){
+  return '<a class="side-cat" href="#cat-'+cat.id+'" data-side-cat="'+cat.id+'">' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat.icon]+'</svg><span>'+esc(cat.title)+'</span></a>';
 }).join("");
 
 document.getElementById("menuSections").innerHTML = MENU.map(function(cat){
@@ -1766,6 +1828,7 @@ document.getElementById("sendOrder").addEventListener("click",function(){
   msg.push("العنوان: "+address);
   if(notes) msg.push("ملاحظات: "+notes);
   var url="https://wa.me/"+PHONE_WA+"?text="+encodeURIComponent(msg.join("\n"));
+  savePreviousOrder(lines,tot.subtotal);
   window.open(url,"_blank");
 });
 Object.keys(CUSTOMER_FIELDS).forEach(function(id){
@@ -1808,6 +1871,173 @@ document.getElementById("sideCartBtn").addEventListener("click",function(){
   closeSideMenu();
   openDrawer();
 });
+
+/* side-menu section links: close the menu, then smooth-scroll to the
+   section (its scroll-margin-top already clears the sticky header) */
+document.getElementById("sideCats").addEventListener("click",function(e){
+  var link=e.target.closest ? e.target.closest("[data-side-cat]") : null;
+  if(!link) return;
+  var target=document.getElementById("cat-"+link.dataset.sideCat);
+  if(!target) return;
+  e.preventDefault();
+  if(target.style.display==="none"){ /* a search filter is hiding it */
+    searchInput.value="";
+    runSearch();
+  }
+  closeSideMenu();
+  var reduceMotion=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  requestAnimationFrame(function(){
+    target.scrollIntoView({behavior:reduceMotion ? "auto" : "smooth",block:"start"});
+    if(reduceMotion) return;
+    /* off-screen sections use content-visibility, so their real heights
+       settle during the scroll and the landing spot can drift — correct
+       it once the smooth scroll has had time to finish */
+    setTimeout(function(){
+      var want=parseFloat(getComputedStyle(target).scrollMarginTop)||0;
+      var drift=target.getBoundingClientRect().top-want;
+      if(Math.abs(drift)>40 && window.scrollY+drift>=0){
+        window.scrollBy({top:drift,behavior:"smooth"});
+      }
+    },1000);
+  });
+});
+
+/* share the site: native share sheet when available, otherwise
+   WhatsApp share + copy the link with toast feedback */
+var SHARE_TITLE="Well Done — أصل الشاورما";
+var SHARE_URL="https://welldone-toukh.github.io/Well_done/";
+function copyShareLink(){
+  function done(){ toast("اتنسخ رابط الموقع — الصقه وابعتُه لصاحبك"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SHARE_URL).then(done,function(){});
+    return;
+  }
+  try{
+    var ta=document.createElement("textarea");
+    ta.value=SHARE_URL;
+    ta.setAttribute("readonly","");
+    ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta);
+    ta.select();
+    if(document.execCommand("copy")) done();
+    document.body.removeChild(ta);
+  }catch(err){}
+}
+function shareFallback(){
+  copyShareLink();
+  window.open("https://wa.me/?text="+encodeURIComponent(SHARE_TITLE+"\nاطلب أونلاين من هنا: "+SHARE_URL),"_blank");
+}
+document.getElementById("sideShareBtn").addEventListener("click",function(){
+  closeSideMenu();
+  if(navigator.share){
+    navigator.share({title:SHARE_TITLE,url:SHARE_URL}).catch(function(err){
+      if(!err || err.name!=="AbortError") shareFallback();
+    });
+  }else{
+    shareFallback();
+  }
+});
+
+/* ---------- previous orders (this device only, last 5) ---------- */
+var ORDERS_KEY="welldone-orders";
+function loadPreviousOrders(){
+  var saved=null;
+  try{ saved=JSON.parse(localStorage.getItem(ORDERS_KEY)||"null"); }catch(e){}
+  if(!Array.isArray(saved)) return [];
+  return saved.filter(function(o){
+    return o && Array.isArray(o.items) && o.items.length;
+  }).slice(0,5);
+}
+function savePreviousOrder(lines,total){
+  var orders=loadPreviousOrders();
+  orders.unshift({
+    date:new Date().toISOString(),
+    total:total,
+    items:lines.map(function(l){
+      return {name:l.name,variant:l.variant||"",price:l.price,qty:l.qty};
+    })
+  });
+  try{ localStorage.setItem(ORDERS_KEY,JSON.stringify(orders.slice(0,5))); }catch(e){}
+  renderPreviousOrders();
+}
+function orderDateLabel(iso){
+  var d=new Date(iso);
+  if(isNaN(d.getTime())) return "طلب سابق";
+  try{
+    return d.toLocaleDateString("ar-EG",{day:"numeric",month:"long"}) +
+      " — " + d.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+  }catch(e){
+    return d.toLocaleDateString() + " — " + d.toLocaleTimeString();
+  }
+}
+function renderPreviousOrders(){
+  var orders=loadPreviousOrders();
+  var meta=document.getElementById("sideOrdersMeta");
+  if(meta) meta.textContent=orders.length ? (orders.length+" طلب محفوظ") : "اطلب تاني بضغطة";
+  var list=document.getElementById("ordersList");
+  if(!list) return;
+  if(!orders.length){
+    list.innerHTML='<p class="orders-empty">لسه مفيش طلبات سابقة<br />أول طلب تبعته من الموقع هيتحفظ هنا.</p>';
+    return;
+  }
+  list.innerHTML=orders.map(function(order,i){
+    var items=order.items.map(function(it){
+      return '<li>'+esc(it.name)+(it.variant?' ('+esc(it.variant)+')':'')+
+        ' × '+esc(it.qty)+' — '+money(it.qty*it.price)+'</li>';
+    }).join("");
+    return '<article class="order-card">' +
+      '<div class="order-head"><span class="order-date">'+esc(orderDateLabel(order.date))+'</span>' +
+      '<span class="order-total">'+money(order.total)+'</span></div>' +
+      '<ul class="order-items">'+items+'</ul>' +
+      '<button type="button" class="reorder-btn" data-reorder="'+i+'">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg>' +
+      'اطلب تاني</button></article>';
+  }).join("");
+}
+/* current menu price for an item, or null if it is no longer on the menu */
+function menuPriceFor(name,variant){
+  for(var c=0;c<MENU.length;c++){
+    var cat=MENU[c];
+    for(var i=0;i<cat.items.length;i++){
+      var it=cat.items[i];
+      if(it.name!==name) continue;
+      if(cat.variants){
+        var vi=cat.variants.indexOf(variant);
+        if(vi!==-1) return it.prices[vi];
+      }else if(!variant){
+        return it.price;
+      }
+      /* same name in another category may fit the saved variant — keep looking */
+    }
+  }
+  return null;
+}
+document.getElementById("ordersList").addEventListener("click",function(e){
+  var btn=e.target.closest ? e.target.closest("[data-reorder]") : null;
+  if(!btn) return;
+  var order=loadPreviousOrders()[parseInt(btn.dataset.reorder,10)];
+  if(!order) return;
+  var skipped=0, added=0;
+  cart={};
+  order.items.forEach(function(it){
+    var price=menuPriceFor(it.name,it.variant||"");
+    if(price===null){ skipped++; return; }
+    var qty=Math.max(1,parseInt(it.qty,10)||1);
+    cart[it.name+"|"+(it.variant||"")]={name:it.name,variant:it.variant||"",price:price,qty:qty};
+    added++;
+  });
+  renderCart();
+  if(!added){
+    toast("أصناف الطلب ده مبقتش في المنيو");
+    return;
+  }
+  closeSideMenu();
+  openDrawer();
+  toast(skipped
+    ? "رجّعنا طلبك للسلة، وفيه صنف مبقاش في المنيو واتشال"
+    : "رجّعنا طلبك للسلة — راجعه وابعتُه");
+});
+renderPreviousOrders();
 
 /* accordion panels inside the side menu */
 var panelBtns=document.querySelectorAll("[data-panel-btn]");
