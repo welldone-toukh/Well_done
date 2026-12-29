@@ -123,10 +123,11 @@
     --neon-line-glow:0 0 6px rgba(255,46,136,.22);
   }
   /* settings: site accent colour (orange default / red / green / black /
-     gray / blue) — the
-     whole palette above is built on --orange/--grad-*, so swapping these
-     variables recolours buttons, prices and glows everywhere at once */
-  html[data-accent="red"]{
+     gray / blue) — light theme only: in dark mode the picker is locked
+     and the site keeps its default orange neon look. The whole palette
+     above is built on --orange/--grad-*, so swapping these variables
+     recolours buttons, prices and glows everywhere at once */
+  html[data-theme="light"][data-accent="red"]{
     --orange:#ff5a3c;--orange-2:#ff8a66;
     --grad-a:#ff7a59;--grad-b:#e0321c;--accent-ink:#fff6ea;
     --accent-rgb:255,90,60;--accent2-rgb:255,122,89;
@@ -141,7 +142,7 @@
     --neon-done:0 0 7px rgba(230,59,46,.25);
     --neon-price:0 0 7px rgba(230,59,46,.18);
   }
-  html[data-accent="green"]{
+  html[data-theme="light"][data-accent="green"]{
     --orange:#2ee06f;--orange-2:#63eda3;
     --grad-a:#3ddc74;--grad-b:#15a34a;--accent-ink:#04240f;
     --accent-rgb:46,224,111;--accent2-rgb:61,220,116;
@@ -156,9 +157,9 @@
     --neon-done:0 0 7px rgba(21,163,74,.25);
     --neon-price:0 0 7px rgba(21,163,74,.18);
   }
-  /* black: buttons go black with white text; on the dark theme the
-     text-side accent flips to white so prices/headings stay readable */
-  html[data-accent="black"]{
+  /* black: buttons go black with white text; the text-side accent
+     flips to white on dark surfaces so prices/headings stay readable */
+  html[data-theme="light"][data-accent="black"]{
     --orange:#f2f2f2;--orange-2:#ffffff;
     --grad-a:#3d3d3d;--grad-b:#0a0a0a;--accent-ink:#ffffff;
     --accent-rgb:242,242,242;--accent2-rgb:255,255,255;
@@ -175,12 +176,12 @@
   }
   /* a few spots use --grad-a as text on a dark surface; with a black
      gradient that text turns white instead */
-  html[data-accent="black"] .splash-name b,
-  html[data-accent="black"] .mv-count,
-  html[data-accent="black"] .mv-thumb.is-active{color:#fff}
-  html[data-accent="black"] .cb-cta{color:#fff;background:rgba(255,255,255,.18)}
-  html[data-theme="dark"][data-accent="black"] .game-overlay .final-score{color:#fff}
-  html[data-accent="gray"]{
+  html[data-theme="light"][data-accent="black"] .splash-name b,
+  html[data-theme="light"][data-accent="black"] .mv-count,
+  html[data-theme="light"][data-accent="black"] .mv-thumb.is-active{color:#fff}
+  html[data-theme="light"][data-accent="black"] .cb-cta{color:#fff;background:rgba(255,255,255,.18)}
+  html[data-theme="light"][data-accent="black"] .game-overlay .final-score{color:#fff}
+  html[data-theme="light"][data-accent="gray"]{
     --orange:#c7ccd4;--orange-2:#e8ebef;
     --grad-a:#dde1e8;--grad-b:#9aa1ad;--accent-ink:#1a1d22;
     --accent-rgb:199,204,212;--accent2-rgb:221,225,232;
@@ -195,7 +196,7 @@
     --neon-done:0 0 7px rgba(75,85,99,.25);
     --neon-price:0 0 7px rgba(75,85,99,.18);
   }
-  html[data-accent="blue"]{
+  html[data-theme="light"][data-accent="blue"]{
     --orange:#35b6ff;--orange-2:#8fdcff;
     --grad-a:#4fc3ff;--grad-b:#0077e6;--accent-ink:#032a47;
     --accent-rgb:53,182,255;--accent2-rgb:79,195,255;
@@ -956,6 +957,7 @@
   .seg-opt svg{width:19px;height:19px;flex:none;stroke:var(--orange-2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
   .set-hint{color:var(--muted);font-weight:700;font-size:.8rem;line-height:1.55;margin:-3px 0 8px}
   .theme-opt:disabled{opacity:.45;cursor:default}
+  .seg-opt:disabled{opacity:.45;cursor:default}
   .switch-row{
     display:flex;align-items:center;gap:10px;margin-top:11px;
     border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;
@@ -1930,7 +1932,7 @@
         </div>
         <div class="set-group">
           <p class="set-label">لون الموقع</p>
-          <p class="set-hint">اختار لون التمييز اللي يعجبك.</p>
+          <p class="set-hint" id="accentHint">اختار لون التمييز اللي يعجبك.</p>
           <div class="seg-opts cols-3" role="group" aria-label="لون الموقع">
             <button type="button" class="seg-opt" data-accent-choice="orange" aria-pressed="true"><span class="swatch swatch-orange" aria-hidden="true"></span>برتقالي</button>
             <button type="button" class="seg-opt" data-accent-choice="red" aria-pressed="false"><span class="swatch swatch-red" aria-hidden="true"></span>أحمر</button>
@@ -4067,6 +4069,14 @@ function applyTheme(theme,save){
     b.setAttribute("aria-pressed",sel?"true":"false");
     b.disabled=AUTO_THEME;
   });
+  /* colour choice is light-mode only: lock the picker in dark mode
+     (the saved colour stays saved and comes back in light mode) */
+  var accentLocked=theme!=="light";
+  document.querySelectorAll("[data-accent-choice]").forEach(function(b){ b.disabled=accentLocked; });
+  var accentHint=document.getElementById("accentHint");
+  if(accentHint) accentHint.textContent=accentLocked
+    ? t("اختيار اللون متاح في الوضع الفاتح بس.","Color choice is available in light mode only.")
+    : t("اختار لون التمييز اللي يعجبك.","Pick the accent color you like.");
   var label=theme==="light" ? t("الوضع الفاتح","Light mode") : t("الوضع المظلم","Dark mode");
   document.getElementById("themeMeta").textContent = AUTO_THEME ? (t("تلقائي • ","Auto • ")+label) : label;
   if(save){ try{ localStorage.setItem("welldone-theme",theme); }catch(e){} }
@@ -4203,6 +4213,7 @@ document.getElementById("bigButtonsSwitch").addEventListener("click",function(){
 });
 document.querySelectorAll("[data-accent-choice]").forEach(function(b){
   b.addEventListener("click",function(){
+    if(document.documentElement.getAttribute("data-theme")!=="light") return;
     ACCENT=b.dataset.accentChoice;
     try{ localStorage.setItem("welldone-accent",ACCENT); }catch(e){}
     if(ACCENT==="orange") document.documentElement.removeAttribute("data-accent");
