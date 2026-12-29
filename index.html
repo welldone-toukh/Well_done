@@ -562,6 +562,25 @@
   .variants button.sel{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink)}
   .variants button.sel .vp{color:var(--accent-ink)}
   .item.flash{outline:3px solid var(--orange);outline-offset:2px}
+  /* favorite star on every card + «المفضلة بتاعتك» section above the menu */
+  .item-top{display:flex;align-items:flex-start;gap:4px}
+  .item-top h3{flex:1;min-width:0}
+  .fav-btn{
+    flex:none;width:38px;height:38px;margin:-8px 0 0 -8px;border:0;background:none;
+    display:grid;place-items:center;border-radius:12px;padding:0;transition:transform .15s ease;
+  }
+  html[dir="ltr"] .fav-btn{margin:-8px -8px 0 0}
+  .fav-btn svg{width:21px;height:21px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linejoin:round}
+  .fav-btn.on svg{fill:#ffb300;stroke:#d96a00}
+  .fav-btn:active{transform:scale(.85)}
+  .fav-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:1px}
+  html[data-buttons="big"] .fav-btn{width:46px;height:46px}
+  html[data-buttons="big"] .fav-btn svg{width:25px;height:25px}
+  .fav-sec{padding-top:18px}
+  .fav-sec .menu-sec-head .ic svg{fill:#ffb300;stroke:#d96a00}
+  .fav-sec .item{border-color:rgba(var(--accent-rgb),.45)}
+  @media (prefers-reduced-motion:reduce){ .fav-btn{transition:none} }
+  html[data-motion="reduce"] .fav-btn{transition:none}
   .no-results{display:none;text-align:center;color:var(--muted);font-weight:800;padding:34px 14px;font-size:.98rem}
   .no-results.show{display:block}
 
@@ -1711,6 +1730,7 @@
     </div>
   </div>
 
+  <div class="wrap" id="favWrap" hidden></div>
   <div class="wrap usual-wrap" id="usualWrap" hidden></div>
   <div class="wrap" id="menuSections"></div>
   <p class="no-results wrap" id="noResults">مفيش حاجة بالاسم ده في المنيو. جرّب كلمة تانية.</p>
@@ -2513,7 +2533,7 @@ function trStr(s){
 
 /* translate/restore the static page in place, remembering the Arabic */
 var origText=new WeakMap(), origAttrs=new WeakMap();
-var DYNAMIC_IDS={menuSections:1,catNav:1,sideCats:1,cartLines:1,cartUpsells:1,cartSummary:1,
+var DYNAMIC_IDS={menuSections:1,favWrap:1,catNav:1,sideCats:1,cartLines:1,cartUpsells:1,cartSummary:1,
   ordersList:1,themeMeta:1,sideCartMeta:1,sideOrdersMeta:1,ratingLabel:1,savedNote:1,
   thanksText:1,toast:1,albumLive:1,drawerCount:1,cartBarLabel:1,cartBarTotal:1,
   checkoutTitle:1,pickupNote:1,usualWrap:1,scheduleLabel:1,menuViewer:1,
@@ -2595,7 +2615,8 @@ var ICONS = {
   pasta:'<path d="M3 13.5h18a9 9 0 0 1-18 0z"/><path d="M6.5 12a5.5 4.6 0 0 1 11 0"/><path d="M9.3 9.6c.9-1.7 2.8-1.7 3.7 0M13 8.4c.9-1.5 2.6-1.5 3.5 0"/>',
   fries:'<path d="M6 10 5 21h14l-1-11"/><path d="M9 10V4M13 10V3M17 10V5"/>',
   plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
-  waffle:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>'
+  waffle:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>',
+  star:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>'
 };
 
 var MENU = [
@@ -2769,8 +2790,67 @@ function mealSidesHtml(name){
 
 var PLUS_SVG='<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 
+/* ---------- favorites («المفضلة بتاعتك»): star any item and it waits
+   at the top of the menu, ready to add. Kept on the customer's own
+   device, newest first; un-starring removes it from the section. --- */
+var FAV_KEY="welldone-favorites";
+var ITEM_LOOKUP={}; /* item name -> {cat, it} */
+MENU.forEach(function(cat){
+  cat.items.forEach(function(it){ ITEM_LOOKUP[it.name]={cat:cat,it:it}; });
+});
+var FAVORITES=[];
+try{
+  var savedFavs=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");
+  if(Array.isArray(savedFavs)){
+    savedFavs.forEach(function(name){
+      if(ITEM_LOOKUP[name] && FAVORITES.indexOf(name)===-1) FAVORITES.push(name);
+    });
+  }
+}catch(e){}
+function isFavorite(name){ return FAVORITES.indexOf(name)!==-1; }
+function saveFavorites(){
+  try{ localStorage.setItem(FAV_KEY,JSON.stringify(FAVORITES)); }catch(e){}
+}
+var STAR_SVG='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.star+'</svg>';
+
 /* ---------- render category nav + menu (re-run on language switch) ---------- */
 var selectedVariants={}; /* item name -> variant index, kept across re-renders */
+
+/* one card, used by the menu sections and the favorites section alike,
+   so size choice and add-to-cart behave exactly the same in both */
+function itemCardHtml(cat,it){
+  var dName=dispName(it.name), dDesc=it.desc?dispDesc(it.desc):"";
+  var thumb = (IMAGES_ON && it.img)
+    ? '<button type="button" class="photo-btn" data-photo data-caption="'+esc(dName+(dDesc?" — "+dDesc:""))+'" aria-label="'+esc(t("اعرض صورة "+it.name+" بحجم كبير","View a large photo of "+dName))+'">' +
+      '<img class="thumb" src="'+it.img+'" alt="'+esc(LANG==="en"?dName:(it.alt||it.name))+'" width="84" height="84" loading="lazy" decoding="async" /></button>'
+    : "";
+  var desc = it.desc ? '<p class="desc">'+esc(dDesc)+'</p>' : "";
+  var foot;
+  if (cat.variants) {
+    var selIdx=selectedVariants[it.name]||0;
+    foot = '<div class="variants" role="group" aria-label="'+esc(t("اختار الحجم","Choose size"))+'">' +
+      cat.variants.map(function(v,vi){
+        return '<button type="button" class="'+(vi===selIdx?'sel':'')+'" aria-pressed="'+(vi===selIdx?'true':'false')+'" data-variant-btn data-variant="'+esc(v)+'" data-price="'+it.prices[vi]+'">'+esc(dispVariant(v))+' <span class="vp">'+it.prices[vi]+'</span></button>';
+      }).join("") + '</div>' +
+      '<button type="button" class="add-btn" data-add-variant data-name="'+esc(it.name)+'">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'+t("ضيف","Add")+'</button>';
+  } else {
+    foot = '<span class="price">'+it.price+' <small>'+currencyWord()+'</small></span>' +
+      '<button type="button" class="add-btn" data-add data-name="'+esc(it.name)+'" data-variant="" data-price="'+it.price+'">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'+t("ضيف للسلة","Add to Cart")+'</button>';
+  }
+  var fav=isFavorite(it.name);
+  var favBtn='<button type="button" class="fav-btn'+(fav?' on':'')+'" data-fav="'+esc(it.name)+'" aria-pressed="'+(fav?'true':'false')+'" ' +
+    'aria-label="'+esc(fav
+      ? t("شيل "+it.name+" من المفضلة","Remove "+dName+" from favorites")
+      : t("ضيف "+it.name+" للمفضلة","Add "+dName+" to favorites"))+'">'+STAR_SVG+'</button>';
+  var searchText=(cat.title+" "+(CAT_EN[cat.id]?CAT_EN[cat.id].title:"")+" "+it.name+" "+(ITEM_EN[it.name]||"")+" "+(it.desc||"")+" "+(it.desc?(DESC_EN[it.desc]||""):"")).toLowerCase();
+  return '<article class="item" data-name="'+esc(it.name)+'" data-search="'+esc(searchText)+'">' +
+    thumb + '<div class="item-main"><div class="item-top"><h3>'+esc(dName)+'</h3>'+favBtn+'</div>' +
+    desc+mealSidesHtml(it.name)+
+    '<div class="item-foot">'+foot+'</div></div></article>';
+}
+
 function renderMenu(){
   /* sorting is inside each section, by the first (cheapest) size
      price, stable for equal prices. */
@@ -2788,48 +2868,50 @@ function renderMenu(){
     return {cat:cat,items:items};
   }).filter(function(x){ return x.items.length; });
 
-  document.getElementById("catNav").innerHTML = visibleCats.map(function(x,i){
-    var cat=x.cat;
-    return '<a class="cat-chip'+(i===0?' active':'')+'" href="#cat-'+cat.id+'" data-cat="'+cat.id+'">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat.icon]+'</svg>'+esc(catChip(cat))+'</a>';
-  }).join("");
+  var favEntries=FAVORITES.map(function(name){ return ITEM_LOOKUP[name]; })
+    .filter(function(x){ return !!x; });
+
+  document.getElementById("catNav").innerHTML =
+    (favEntries.length
+      ? '<a class="cat-chip" href="#cat-favorites" data-cat="favorites">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.star+'</svg>'+esc(t("المفضلة","Favorites"))+'</a>'
+      : "") +
+    visibleCats.map(function(x,i){
+      var cat=x.cat;
+      return '<a class="cat-chip'+(!favEntries.length && i===0?' active':'')+'" href="#cat-'+cat.id+'" data-cat="'+cat.id+'">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat.icon]+'</svg>'+esc(catChip(cat))+'</a>';
+    }).join("");
 
   /* quick links to every menu section, inside the hamburger side menu */
-  document.getElementById("sideCats").innerHTML = visibleCats.map(function(x){
-    var cat=x.cat;
-    return '<a class="side-cat" href="#cat-'+cat.id+'" data-side-cat="'+cat.id+'">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat.icon]+'</svg><span>'+esc(catTitle(cat))+'</span></a>';
-  }).join("");
+  document.getElementById("sideCats").innerHTML =
+    (favEntries.length
+      ? '<a class="side-cat" href="#cat-favorites" data-side-cat="favorites">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.star+'</svg><span>'+esc(t("المفضلة بتاعتك","Your Favorites"))+'</span></a>'
+      : "") +
+    visibleCats.map(function(x){
+      var cat=x.cat;
+      return '<a class="side-cat" href="#cat-'+cat.id+'" data-side-cat="'+cat.id+'">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat.icon]+'</svg><span>'+esc(catTitle(cat))+'</span></a>';
+    }).join("");
+
+  /* «المفضلة بتاعتك» sits above the menu sections, only when the
+     customer has starred something */
+  var favWrap=document.getElementById("favWrap");
+  if(favEntries.length){
+    favWrap.innerHTML='<section class="menu-sec fav-sec" id="cat-favorites" data-section="favorites">' +
+      '<div class="menu-sec-head"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS.star+'</svg></span>' +
+      '<div><h2 tabindex="-1">'+esc(t("المفضلة بتاعتك","Your Favorites"))+'</h2>' +
+      '<div class="hint">'+esc(t("أصنافك اللي بتحبها، جاهزة للطلب على طول","The items you love, ready to order"))+'</div></div></div>' +
+      '<div class="items">'+favEntries.map(function(x){ return itemCardHtml(x.cat,x.it); }).join("")+'</div></section>';
+    favWrap.hidden=false;
+  }else{
+    favWrap.innerHTML="";
+    favWrap.hidden=true;
+  }
 
   document.getElementById("menuSections").innerHTML = visibleCats.map(function(x){
     var cat=x.cat;
-    var items = x.items.map(function(it){
-      var dName=dispName(it.name), dDesc=it.desc?dispDesc(it.desc):"";
-      var thumb = (IMAGES_ON && it.img)
-        ? '<button type="button" class="photo-btn" data-photo data-caption="'+esc(dName+(dDesc?" — "+dDesc:""))+'" aria-label="'+esc(t("اعرض صورة "+it.name+" بحجم كبير","View a large photo of "+dName))+'">' +
-          '<img class="thumb" src="'+it.img+'" alt="'+esc(LANG==="en"?dName:(it.alt||it.name))+'" width="84" height="84" loading="lazy" decoding="async" /></button>'
-        : "";
-      var desc = it.desc ? '<p class="desc">'+esc(dDesc)+'</p>' : "";
-      var foot;
-      if (cat.variants) {
-        var selIdx=selectedVariants[it.name]||0;
-        foot = '<div class="variants" role="group" aria-label="'+esc(t("اختار الحجم","Choose size"))+'">' +
-          cat.variants.map(function(v,vi){
-            return '<button type="button" class="'+(vi===selIdx?'sel':'')+'" aria-pressed="'+(vi===selIdx?'true':'false')+'" data-variant-btn data-variant="'+esc(v)+'" data-price="'+it.prices[vi]+'">'+esc(dispVariant(v))+' <span class="vp">'+it.prices[vi]+'</span></button>';
-          }).join("") + '</div>' +
-          '<button type="button" class="add-btn" data-add-variant data-name="'+esc(it.name)+'">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'+t("ضيف","Add")+'</button>';
-      } else {
-        foot = '<span class="price">'+it.price+' <small>'+currencyWord()+'</small></span>' +
-          '<button type="button" class="add-btn" data-add data-name="'+esc(it.name)+'" data-variant="" data-price="'+it.price+'">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'+t("ضيف للسلة","Add to Cart")+'</button>';
-      }
-      var searchText=(cat.title+" "+(CAT_EN[cat.id]?CAT_EN[cat.id].title:"")+" "+it.name+" "+(ITEM_EN[it.name]||"")+" "+(it.desc||"")+" "+(it.desc?(DESC_EN[it.desc]||""):"")).toLowerCase();
-      return '<article class="item" data-name="'+esc(it.name)+'" data-search="'+esc(searchText)+'">' +
-        thumb + '<div class="item-main"><h3>'+esc(dName)+'</h3>' +
-        desc+mealSidesHtml(it.name)+
-        '<div class="item-foot">'+foot+'</div></div></article>';
-    }).join("");
+    var items = x.items.map(function(it){ return itemCardHtml(cat,it); }).join("");
     var hint=catHint(cat);
     return '<section class="menu-sec" id="cat-'+cat.id+'" data-section="'+cat.id+'">' +
       '<div class="menu-sec-head"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat.icon]+'</svg></span>' +
@@ -2841,6 +2923,42 @@ function renderMenu(){
   initCardReveal();
   initSectionObserver();
   if(document.getElementById("searchInput").value.trim()) runSearch();
+}
+
+/* star / un-star: re-render so the favorites section, the chips and
+   both copies of the card stay in sync, without losing the customer's
+   place on the page */
+function toggleFavorite(btn,e){
+  var name=btn.dataset.fav;
+  var adding=!isFavorite(name);
+  if(adding) FAVORITES.unshift(name);
+  else FAVORITES=FAVORITES.filter(function(n){ return n!==name; });
+  saveFavorites();
+  var favSec=btn.closest(".fav-sec");
+  var favIndex=favSec
+    ? Array.prototype.indexOf.call(favSec.querySelectorAll("[data-fav]"),btn) : -1;
+  var sections=document.getElementById("menuSections");
+  var oldTop=sections.getBoundingClientRect().top+window.scrollY;
+  var oldScroll=window.scrollY;
+  renderMenu();
+  var delta=(sections.getBoundingClientRect().top+window.scrollY)-oldTop;
+  if(delta && oldScroll>oldTop) window.scrollTo(0,oldScroll+delta);
+  if(e.detail===0){ /* keyboard tap: land focus back on a star */
+    var target=null;
+    if(favSec && !adding){
+      var stars=document.querySelectorAll(".fav-sec [data-fav]");
+      target=stars[Math.min(favIndex,stars.length-1)] ||
+        document.querySelector(".fav-sec h2");
+    }
+    if(!target){
+      var scope=favSec ? document.querySelector(".fav-sec") : sections;
+      if(scope) target=scope.querySelector('[data-fav="'+name+'"]');
+    }
+    if(target) target.focus({preventScroll:true});
+  }
+  vibrateOnAdd();
+  toast(adding ? t("اتضافت للمفضلة","Added to favorites")
+               : t("اتشالت من المفضلة","Removed from favorites"));
 }
 
 /* ---------- menu card reveal on scroll (once per card) ---------- */
@@ -3087,6 +3205,8 @@ function renderCart(){
 
 /* ---------- interactions ---------- */
 document.addEventListener("click", function(e){
+  var favBtn=e.target.closest("[data-fav]");
+  if(favBtn){ toggleFavorite(favBtn,e); return; }
   var vb=e.target.closest("[data-variant-btn]");
   if (vb){
     var group=vb.parentElement;
