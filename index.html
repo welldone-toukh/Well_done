@@ -22,6 +22,12 @@
   if(font==="small"||font==="large")d.setAttribute("data-font",font);
   if(localStorage.getItem("welldone-reduce-motion")==="1")d.setAttribute("data-motion","reduce");
   if(localStorage.getItem("welldone-images")==="0")d.setAttribute("data-images","off");
+  if(localStorage.getItem("welldone-big-buttons")==="1")d.setAttribute("data-buttons","big");
+  var accent=localStorage.getItem("welldone-accent");
+  if(accent==="red"||accent==="green")d.setAttribute("data-accent",accent);
+  if(localStorage.getItem("welldone-photo-size")==="large")d.setAttribute("data-photo-size","large");
+  if(localStorage.getItem("welldone-cart-bar")==="0")d.setAttribute("data-cartbar","off");
+  if(localStorage.getItem("welldone-wa-float")==="0")d.setAttribute("data-wafloat","off");
   if(localStorage.getItem("welldone-theme-auto")==="1"){
     var h=parseInt(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",hour:"2-digit",hourCycle:"h23"}).format(new Date()),10)%24;
     d.setAttribute("data-theme",(h>=18||h<6)?"dark":"light");
@@ -44,6 +50,11 @@
     --muted:#d8bfa4;
     --orange:#ff8a00;
     --orange-2:#ffb300;
+    --grad-a:#ffb300;
+    --grad-b:#ff8a00;
+    --accent-ink:#1c0d02;
+    --accent-rgb:255,138,0;
+    --accent2-rgb:255,179,0;
     --pink:#ff2e88;
     --blue:#00a3ff;
     --green:#25d366;
@@ -60,8 +71,8 @@
     --overlay-bg:rgba(8,4,2,.66);
     --tag-bg:rgba(22,11,6,.88);
     --ghost-bg:rgba(255,246,234,.04);
-    --icon-bg:rgba(255,138,0,.12);
-    --since-bg:rgba(255,138,0,.08);
+    --icon-bg:rgba(var(--accent-rgb),.12);
+    --since-bg:rgba(var(--accent-rgb),.08);
     --card-shadow:0 8px 22px rgba(0,0,0,.35);
     --open-ink:#4be07f;
     --open-bg:rgba(37,211,102,.18);
@@ -70,9 +81,9 @@
     --closed-bg:rgba(255,45,45,.18);
     --closed-border:rgba(255,90,90,.7);
     --neon-name:-1px 0 9px rgba(0,163,255,.45),1px 0 9px rgba(255,46,136,.4);
-    --neon-done:0 0 10px rgba(255,138,0,.65),0 0 20px rgba(255,46,136,.3);
-    --neon-logo:0 0 0 1px rgba(255,179,0,.4),0 0 16px rgba(255,138,0,.4),-5px 0 16px rgba(0,163,255,.22),5px 0 16px rgba(255,46,136,.28);
-    --neon-price:0 0 11px rgba(255,138,0,.38),0 0 18px rgba(255,46,136,.16);
+    --neon-done:0 0 10px rgba(var(--accent-rgb),.65),0 0 20px rgba(255,46,136,.3);
+    --neon-logo:0 0 0 1px rgba(var(--accent2-rgb),.4),0 0 16px rgba(var(--accent-rgb),.4),-5px 0 16px rgba(0,163,255,.22),5px 0 16px rgba(255,46,136,.28);
+    --neon-price:0 0 11px rgba(var(--accent-rgb),.38),0 0 18px rgba(255,46,136,.16);
     --neon-line-glow:0 0 10px rgba(255,46,136,.55),0 0 18px rgba(0,163,255,.35);
   }
   html[data-theme="light"]{
@@ -96,8 +107,8 @@
     --overlay-bg:rgba(43,22,8,.45);
     --tag-bg:rgba(255,255,255,.94);
     --ghost-bg:rgba(43,22,8,.04);
-    --icon-bg:rgba(255,138,0,.14);
-    --since-bg:rgba(255,138,0,.12);
+    --icon-bg:rgba(var(--accent-rgb),.14);
+    --since-bg:rgba(var(--accent-rgb),.12);
     --card-shadow:0 8px 22px rgba(140,75,0,.13);
     --open-ink:#0a5c2a;
     --open-bg:rgba(37,211,102,.2);
@@ -106,10 +117,43 @@
     --closed-bg:rgba(220,0,0,.11);
     --closed-border:rgba(176,0,0,.55);
     --neon-name:-1px 0 6px rgba(0,163,255,.16),1px 0 6px rgba(255,46,136,.14);
-    --neon-done:0 0 7px rgba(255,138,0,.22);
-    --neon-logo:0 0 0 1px rgba(255,179,0,.3),0 0 10px rgba(255,138,0,.18),-4px 0 10px rgba(0,163,255,.1),4px 0 10px rgba(255,46,136,.12);
-    --neon-price:0 0 7px rgba(255,138,0,.16);
+    --neon-done:0 0 7px rgba(var(--accent-rgb),.22);
+    --neon-logo:0 0 0 1px rgba(var(--accent2-rgb),.3),0 0 10px rgba(var(--accent-rgb),.18),-4px 0 10px rgba(0,163,255,.1),4px 0 10px rgba(255,46,136,.12);
+    --neon-price:0 0 7px rgba(var(--accent-rgb),.16);
     --neon-line-glow:0 0 6px rgba(255,46,136,.22);
+  }
+  /* settings: site accent colour (orange default / red / green) — the
+     whole palette above is built on --orange/--grad-*, so swapping these
+     variables recolours buttons, prices and glows everywhere at once */
+  html[data-accent="red"]{
+    --orange:#ff5a3c;--orange-2:#ff8a66;
+    --grad-a:#ff7a59;--grad-b:#e0321c;--accent-ink:#fff6ea;
+    --accent-rgb:255,90,60;--accent2-rgb:255,122,89;
+    --icon-bg:rgba(255,90,60,.14);--since-bg:rgba(255,90,60,.09);
+    --neon-done:0 0 10px rgba(255,90,60,.65),0 0 20px rgba(255,46,136,.3);
+    --neon-price:0 0 11px rgba(255,90,60,.4),0 0 18px rgba(255,46,136,.16);
+    --neon-logo:0 0 0 1px rgba(255,122,89,.4),0 0 16px rgba(255,90,60,.4),-5px 0 16px rgba(0,163,255,.22),5px 0 16px rgba(255,46,136,.28);
+  }
+  html[data-theme="light"][data-accent="red"]{
+    --orange:#c62814;--orange-2:#9e1f0e;
+    --icon-bg:rgba(230,59,46,.12);--since-bg:rgba(230,59,46,.09);
+    --neon-done:0 0 7px rgba(230,59,46,.25);
+    --neon-price:0 0 7px rgba(230,59,46,.18);
+  }
+  html[data-accent="green"]{
+    --orange:#2ee06f;--orange-2:#63eda3;
+    --grad-a:#3ddc74;--grad-b:#15a34a;--accent-ink:#04240f;
+    --accent-rgb:46,224,111;--accent2-rgb:61,220,116;
+    --icon-bg:rgba(46,224,111,.13);--since-bg:rgba(46,224,111,.08);
+    --neon-done:0 0 10px rgba(46,224,111,.6),0 0 20px rgba(255,46,136,.25);
+    --neon-price:0 0 11px rgba(46,224,111,.38),0 0 18px rgba(255,46,136,.14);
+    --neon-logo:0 0 0 1px rgba(61,220,116,.4),0 0 16px rgba(46,224,111,.4),-5px 0 16px rgba(0,163,255,.22),5px 0 16px rgba(255,46,136,.28);
+  }
+  html[data-theme="light"][data-accent="green"]{
+    --orange:#0d7a38;--orange-2:#0a5c2a;
+    --icon-bg:rgba(21,163,74,.13);--since-bg:rgba(21,163,74,.1);
+    --neon-done:0 0 7px rgba(21,163,74,.25);
+    --neon-price:0 0 7px rgba(21,163,74,.18);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth;font-size:15px}
@@ -133,7 +177,7 @@
     position:fixed;inset:0;z-index:200;display:grid;place-items:center;
     padding:18px;text-align:center;color:#fff6ea;
     background:
-      radial-gradient(460px 300px at 82% 8%,rgba(255,138,0,.26),transparent 62%),
+      radial-gradient(460px 300px at 82% 8%,rgba(var(--accent-rgb),.26),transparent 62%),
       radial-gradient(420px 300px at 12% 96%,rgba(255,46,136,.2),transparent 62%),
       radial-gradient(340px 240px at 8% 6%,rgba(0,163,255,.16),transparent 60%),
       #160b06;
@@ -148,15 +192,15 @@
   @keyframes splash-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
   .splash img{
     width:min(140px,40vw);aspect-ratio:1;object-fit:cover;margin-inline:auto;
-    border-radius:24px;border:2px solid rgba(255,179,0,.6);
-    box-shadow:0 0 26px rgba(255,138,0,.5),-10px 0 28px rgba(0,163,255,.28),10px 0 28px rgba(255,46,136,.36);
+    border-radius:24px;border:2px solid rgba(var(--accent2-rgb),.6);
+    box-shadow:0 0 26px rgba(var(--accent-rgb),.5),-10px 0 28px rgba(0,163,255,.28),10px 0 28px rgba(255,46,136,.36);
   }
   .splash-name{
     margin:14px 0 2px;font-family:"Changa",sans-serif;font-weight:800;
     font-size:clamp(1.7rem,7vw,2.4rem);letter-spacing:.05em;line-height:1.1;
     text-shadow:-2px 0 14px rgba(0,163,255,.55),2px 0 14px rgba(255,46,136,.5);
   }
-  .splash-name b{color:#ffb300;text-shadow:0 0 16px rgba(255,138,0,.8),0 0 30px rgba(255,46,136,.4)}
+  .splash-name b{color:var(--grad-a);text-shadow:0 0 16px rgba(var(--accent-rgb),.8),0 0 30px rgba(255,46,136,.4)}
   .splash-sub{margin:0;color:#d8bfa4;font-weight:800;font-size:.95rem}
   .splash-line{
     width:124px;height:3px;margin:13px auto 0;border-radius:999px;
@@ -187,10 +231,10 @@
   .call-btn svg{width:17px;height:17px;stroke:var(--orange-2)}
   .cart-btn{
     position:relative;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 13px;
-    border:0;border-radius:999px;background:linear-gradient(135deg,var(--orange),#ff6a00);
-    color:#1c0d02;font-weight:900;font-size:.9rem;
+    border:0;border-radius:999px;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));
+    color:var(--accent-ink);font-weight:900;font-size:.9rem;
   }
-  .cart-btn svg{width:18px;height:18px;stroke:#1c0d02}
+  .cart-btn svg{width:18px;height:18px;stroke:var(--accent-ink)}
   .cart-count{
     min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#1c0d02;color:var(--orange-2);
     display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:900;
@@ -200,21 +244,21 @@
 
   /* ---------- hero ---------- */
   .hero{position:relative;overflow:hidden;background:
-    radial-gradient(700px 380px at 85% -10%, rgba(255,138,0,.28), transparent 60%),
+    radial-gradient(700px 380px at 85% -10%, rgba(var(--accent-rgb),.28), transparent 60%),
     radial-gradient(520px 320px at 0% 110%, rgba(255,46,136,.16), transparent 60%),
     linear-gradient(180deg,var(--bg-2),var(--bg));}
   .hero-in{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:center;padding:26px 0 24px}
   .since{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:var(--orange-2);font-size:.84rem;
-    border:1px solid rgba(255,179,0,.4);border-radius:999px;padding:4px 10px;background:var(--since-bg)}
+    border:1px solid rgba(var(--accent2-rgb),.4);border-radius:999px;padding:4px 10px;background:var(--since-bg)}
   .since i{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink)}
   h1{font-family:"Changa",sans-serif;font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.12;margin:12px 0 8px;font-weight:800}
-  h1 .hl{color:var(--orange);text-shadow:0 0 18px rgba(255,138,0,.55),0 0 34px rgba(255,46,136,.28)}
+  h1 .hl{color:var(--orange);text-shadow:0 0 18px rgba(var(--accent-rgb),.55),0 0 34px rgba(255,46,136,.28)}
   .hero p.lead{color:var(--muted);font-size:1rem;line-height:1.75;margin:0 0 16px;max-width:34em}
   .hero-cta{display:flex;flex-wrap:wrap;gap:10px}
   .btn-primary{
     display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:10px 20px;border-radius:12px;border:0;
-    background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;
-    font-weight:900;font-size:.97rem;text-decoration:none;box-shadow:0 8px 20px rgba(255,138,0,.28);
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);
+    font-weight:900;font-size:.97rem;text-decoration:none;box-shadow:0 8px 20px rgba(var(--accent-rgb),.28);
   }
   .btn-ghost{
     display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:10px 17px;border-radius:12px;
@@ -271,16 +315,16 @@
   .album-actions{display:flex;align-items:center;gap:8px;flex:none}
   .album-add{
     pointer-events:auto;min-height:42px;padding:8px 15px;border-radius:999px;border:0;
-    background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;font-weight:900;font-size:.92rem;
-    display:inline-flex;align-items:center;gap:5px;box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(255,138,0,.5);
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);font-weight:900;font-size:.92rem;
+    display:inline-flex;align-items:center;gap:5px;box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(var(--accent-rgb),.5);
   }
   .album-add:active{transform:scale(.96)}
   .album-add:focus-visible{outline:3px solid #fff6ea;outline-offset:2px}
-  .album-add svg{width:16px;height:16px;stroke:#1c0d02}
+  .album-add svg{width:16px;height:16px;stroke:var(--accent-ink)}
   .album-price{
-    flex:none;background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;
+    flex:none;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);
     font-weight:900;font-size:.95rem;border-radius:999px;padding:5px 12px;white-space:nowrap;
-    box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(255,138,0,.5),0 0 24px rgba(255,46,136,.25);
+    box-shadow:0 8px 20px rgba(0,0,0,.4),0 0 16px rgba(var(--accent-rgb),.5),0 0 24px rgba(255,46,136,.25);
   }
   /* steam wisps, first (brand) slide only — it lives inside that slide,
      so it fades/hides with it on every other slide (decorative, CSS-only) */
@@ -305,30 +349,30 @@
     height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:12px;text-align:center;padding:22px 20px;color:#fff6ea;
     background:
-      radial-gradient(420px 260px at 82% 0%,rgba(255,138,0,.34),transparent 62%),
+      radial-gradient(420px 260px at 82% 0%,rgba(var(--accent-rgb),.34),transparent 62%),
       radial-gradient(380px 260px at 8% 100%,rgba(255,46,136,.24),transparent 62%),
       radial-gradient(300px 200px at 0% 0%,rgba(0,163,255,.18),transparent 60%),
       linear-gradient(160deg,#2b160a,#160b06 70%);
   }
   .album-brand img{
     width:min(148px,42%);aspect-ratio:1;object-fit:cover;border-radius:20px;
-    border:2px solid rgba(255,179,0,.55);box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 24px rgba(255,138,0,.45),-9px 0 24px rgba(0,163,255,.26),9px 0 24px rgba(255,46,136,.34);
+    border:2px solid rgba(var(--accent2-rgb),.55);box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 24px rgba(var(--accent-rgb),.45),-9px 0 24px rgba(0,163,255,.26),9px 0 24px rgba(255,46,136,.34);
     transform:rotate(-3deg);
   }
   .album-brand-text{
     margin:0;font-family:"Changa",sans-serif;font-weight:800;line-height:1.3;
-    font-size:clamp(1.6rem,4.6vw,2.2rem);text-shadow:-2px 0 14px rgba(0,163,255,.45),2px 0 14px rgba(255,46,136,.42),0 0 30px rgba(255,138,0,.35);
+    font-size:clamp(1.6rem,4.6vw,2.2rem);text-shadow:-2px 0 14px rgba(0,163,255,.45),2px 0 14px rgba(255,46,136,.42),0 0 30px rgba(var(--accent-rgb),.35);
   }
-  .album-brand-text .brand-en{display:block;color:var(--orange-2);letter-spacing:.02em;text-shadow:0 0 16px rgba(255,138,0,.75),0 0 30px rgba(255,46,136,.38)}
+  .album-brand-text .brand-en{display:block;color:var(--orange-2);letter-spacing:.02em;text-shadow:0 0 16px rgba(var(--accent-rgb),.75),0 0 30px rgba(255,46,136,.38)}
   .album-brand-text .brand-ar{display:block}
   .album-brand-sub{margin:0;color:#d8bfa4;font-weight:800;font-size:.9rem}
   .album-arrow{
     position:absolute;top:50%;transform:translateY(-50%);z-index:3;
     width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
-    border:1px solid rgba(255,179,0,.5);background:rgba(28,13,2,.72);color:#fff6ea;
+    border:1px solid rgba(var(--accent2-rgb),.5);background:rgba(28,13,2,.72);color:#fff6ea;
     backdrop-filter:blur(5px);box-shadow:0 10px 24px rgba(0,0,0,.4);
   }
-  .album-arrow:hover{background:var(--orange);color:#1c0d02}
+  .album-arrow:hover{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink)}
   .album-arrow:focus-visible,.album-toggle:focus-visible,.album-dot:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
   .album-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
   .album-prev{inset-inline-start:14px}
@@ -339,15 +383,15 @@
   }
   .album-counter{
     direction:ltr;background:rgba(28,13,2,.72);color:#fff6ea;backdrop-filter:blur(5px);
-    border:1px solid rgba(255,179,0,.4);border-radius:999px;padding:3px 10px;
+    border:1px solid rgba(var(--accent2-rgb),.4);border-radius:999px;padding:3px 10px;
     font-weight:900;font-size:.8rem;
   }
   .album-toggle{
     pointer-events:auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
-    border:1px solid rgba(255,179,0,.5);background:rgba(28,13,2,.72);color:#fff6ea;
+    border:1px solid rgba(var(--accent2-rgb),.5);background:rgba(28,13,2,.72);color:#fff6ea;
     backdrop-filter:blur(5px);box-shadow:0 10px 24px rgba(0,0,0,.4);
   }
-  .album-toggle:hover{background:var(--orange);color:#1c0d02}
+  .album-toggle:hover{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink)}
   .album-toggle svg{width:17px;height:17px;fill:currentColor}
   .album-dots{
     display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;
@@ -371,10 +415,10 @@
 
   .add-btn{
     display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:8px 14px;border-radius:11px;border:0;
-    background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;font-weight:900;font-size:.9rem;
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);font-weight:900;font-size:.9rem;
   }
   .add-btn:active{transform:scale(.97)}
-  .add-btn svg{width:16px;height:16px;stroke:#1c0d02}
+  .add-btn svg{width:16px;height:16px;stroke:var(--accent-ink)}
 
   /* ---------- menu nav ---------- */
   .menu-tools{position:sticky;top:var(--header-h);z-index:50;background:var(--tools-bg);backdrop-filter:blur(10px);
@@ -403,10 +447,10 @@
   .suggest-price{color:var(--orange-2);font-weight:900;white-space:nowrap;text-shadow:var(--neon-price)}
   .suggest-add{
     flex:none;width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;
-    background:linear-gradient(135deg,#ffb300,#ff8a00);box-shadow:0 6px 16px rgba(0,0,0,.35);
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));box-shadow:0 6px 16px rgba(0,0,0,.35);
   }
   .suggest-add:active{transform:scale(.94)}
-  .suggest-add svg{width:18px;height:18px;stroke:#1c0d02}
+  .suggest-add svg{width:18px;height:18px;stroke:var(--accent-ink)}
   .suggest-add:focus-visible,.suggest-main:focus-visible{outline:3px solid var(--orange-2);outline-offset:1px;border-radius:10px}
   .cats{display:flex;gap:6px;flex-wrap:wrap}
   .cat-chip{
@@ -415,15 +459,15 @@
     display:inline-flex;align-items:center;gap:6px;
   }
   .cat-chip svg{width:15px;height:15px;flex:none;stroke:var(--orange-2);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  .cat-chip.active{background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;border-color:transparent}
-  .cat-chip.active svg{stroke:#1c0d02}
+  .cat-chip.active{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);border-color:transparent}
+  .cat-chip.active svg{stroke:var(--accent-ink)}
 
   /* ---------- menu sections ---------- */
   .menu-sec{padding:22px 0 2px;scroll-margin-top:calc(var(--header-h) + 112px);content-visibility:auto;contain-intrinsic-size:auto 1200px}
   .menu-sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
   .menu-sec-head .ic{
     width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
-    background:var(--icon-bg);border:1px solid rgba(255,138,0,.35);
+    background:var(--icon-bg);border:1px solid rgba(var(--accent-rgb),.35);
   }
   .menu-sec-head .ic svg{width:21px;height:21px;stroke:var(--orange-2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .menu-sec-head h2{font-family:"Changa",sans-serif;font-size:1.48rem;margin:0;font-weight:800;line-height:1.2}
@@ -460,8 +504,8 @@
     font-weight:800;font-size:.84rem;display:inline-flex;align-items:center;gap:6px;
   }
   .variants button .vp{font-weight:900;color:var(--orange-2)}
-  .variants button.sel{background:var(--orange);color:#1c0d02}
-  .variants button.sel .vp{color:#1c0d02}
+  .variants button.sel{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink)}
+  .variants button.sel .vp{color:var(--accent-ink)}
   .item.flash{outline:3px solid var(--orange);outline-offset:2px}
   .no-results{display:none;text-align:center;color:var(--muted);font-weight:800;padding:34px 14px;font-size:.98rem}
   .no-results.show{display:block}
@@ -472,22 +516,22 @@
   .top-notices:has(.notice:not([hidden])){padding-top:12px}
   .notice{
     display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-    border:1.5px solid rgba(255,138,0,.55);border-radius:16px;padding:12px 15px;
+    border:1.5px solid rgba(var(--accent-rgb),.55);border-radius:16px;padding:12px 15px;
     background:linear-gradient(135deg,var(--icon-bg),var(--since-bg));box-shadow:var(--card-shadow);
   }
   .notice[hidden]{display:none}
   .notice .nic{
     width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;
-    background:linear-gradient(135deg,#ffb300,#ff8a00);
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));
   }
-  .notice .nic svg{width:22px;height:22px;stroke:#1c0d02;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .notice .nic svg{width:22px;height:22px;stroke:var(--accent-ink);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
   .notice .txt{flex:1;min-width:190px}
   .notice .txt b{display:block;font-family:"Changa",sans-serif;font-size:1.06rem;line-height:1.4}
   .notice .txt small{display:block;color:var(--muted);font-weight:700;line-height:1.6}
   .notice .acts{display:flex;gap:8px;flex-wrap:wrap}
   .notice-btn{
     min-height:44px;padding:9px 17px;border-radius:12px;border:0;font-weight:900;font-size:.93rem;
-    background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);
   }
   .notice-btn:active{transform:scale(.97)}
   .notice-btn.ghost{background:var(--panel);color:var(--error);border:1px solid var(--line)}
@@ -498,7 +542,7 @@
 
   /* ---------- cart upsells ---------- */
   .upsell{
-    margin-top:14px;border:1.5px dashed rgba(255,138,0,.55);border-radius:14px;
+    margin-top:14px;border:1.5px dashed rgba(var(--accent-rgb),.55);border-radius:14px;
     padding:12px;background:var(--since-bg);
   }
   .upsell h3{font-family:"Changa",sans-serif;font-size:1.06rem;margin:0 0 2px}
@@ -514,18 +558,18 @@
   .upsell-item .pr small{color:var(--muted);font-size:.78rem;font-weight:700}
   .upsell-add{
     margin-top:auto;align-self:flex-start;min-height:40px;padding:7px 13px;border-radius:10px;border:0;
-    background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;font-weight:900;font-size:.88rem;
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);font-weight:900;font-size:.88rem;
     display:inline-flex;align-items:center;gap:6px;
   }
   .upsell-add:active{transform:scale(.97)}
-  .upsell-add svg{width:15px;height:15px;stroke:#1c0d02}
+  .upsell-add svg{width:15px;height:15px;stroke:var(--accent-ink)}
   .upsell-item .qty{margin-top:auto;align-self:flex-start}
   .upsell-item .in-cart-note{color:var(--muted);font-weight:800;font-size:.82rem}
 
   /* ---------- install as app ---------- */
   .foot-install{
     margin-top:11px;min-height:44px;padding:9px 15px;border-radius:12px;
-    border:1px solid rgba(255,138,0,.5);background:var(--icon-bg);color:var(--ink);
+    border:1px solid rgba(var(--accent-rgb),.5);background:var(--icon-bg);color:var(--ink);
     font-weight:900;font-size:.92rem;display:inline-flex;align-items:center;gap:8px;
   }
   .foot-install svg{width:19px;height:19px;stroke:var(--orange-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -572,7 +616,7 @@
   .cart-bar.show{display:block}
   .cart-bar button{
     width:100%;min-height:56px;border:0;border-radius:16px;padding:8px 10px 8px 16px;
-    background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);
     display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:900;font-size:.97rem;
     box-shadow:0 16px 34px rgba(0,0,0,.55);
   }
@@ -580,11 +624,11 @@
   .cart-bar button:active{transform:scale(.99)}
   .cart-bar button:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
   .cb-info{display:flex;align-items:center;gap:9px;min-width:0}
-  .cb-info svg{width:23px;height:23px;flex:none;stroke:#1c0d02;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .cb-info svg{width:23px;height:23px;flex:none;stroke:var(--accent-ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   #cartBarLabel{white-space:nowrap}
   #cartBarTotal{background:rgba(28,13,2,.15);border-radius:999px;padding:3px 11px;white-space:nowrap}
   .cb-cta{
-    flex:none;background:#1c0d02;color:#ffb300;border-radius:999px;padding:11px 24px;
+    flex:none;background:#1c0d02;color:var(--grad-a);border-radius:999px;padding:11px 24px;
     font-family:"Changa",sans-serif;font-size:1.05rem;line-height:1;
   }
 
@@ -720,18 +764,18 @@
   .usual-wrap[hidden]{display:none}
   .usual-btn{
     width:100%;display:flex;align-items:center;gap:12px;text-align:start;
-    padding:13px 15px;border-radius:16px;border:1.5px solid rgba(255,138,0,.6);
+    padding:13px 15px;border-radius:16px;border:1.5px solid rgba(var(--accent-rgb),.6);
     background:linear-gradient(135deg,var(--icon-bg),var(--since-bg));color:var(--ink);
     box-shadow:var(--card-shadow);
   }
   .usual-btn:active{transform:scale(.99)}
   .usual-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
-  .usual-btn .ic{width:42px;height:42px;flex:none;border-radius:12px;background:linear-gradient(135deg,#ffb300,#ff8a00);display:grid;place-items:center}
-  .usual-btn .ic svg{width:21px;height:21px;stroke:#1c0d02;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .usual-btn .ic{width:42px;height:42px;flex:none;border-radius:12px;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));display:grid;place-items:center}
+  .usual-btn .ic svg{width:21px;height:21px;stroke:var(--accent-ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .usual-btn .txt{flex:1;min-width:0}
   .usual-btn .txt b{display:block;font-family:"Changa",sans-serif;font-size:1.08rem;line-height:1.35}
   .usual-btn .txt small{display:block;color:var(--muted);font-weight:700;font-size:.84rem;line-height:1.55;margin-top:2px}
-  .usual-btn .total{flex:none;background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;font-weight:900;border-radius:999px;padding:5px 12px;white-space:nowrap}
+  .usual-btn .total{flex:none;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);font-weight:900;border-radius:999px;padding:5px 12px;white-space:nowrap}
 
   .toast{
     position:fixed;bottom:calc(74px + var(--bottom-safe));inset-inline-start:50%;transform:translate(50%,16px);
@@ -799,11 +843,11 @@
   .order-items{list-style:none;margin:0 0 10px;padding:0;color:var(--muted);font-weight:700;font-size:.87rem;line-height:1.85}
   .reorder-btn{
     width:100%;min-height:44px;padding:9px 14px;border-radius:11px;border:0;
-    background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;font-weight:900;font-size:.92rem;
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);font-weight:900;font-size:.92rem;
     display:inline-flex;align-items:center;justify-content:center;gap:7px;
   }
   .reorder-btn:active{transform:scale(.98)}
-  .reorder-btn svg{width:16px;height:16px;stroke:#1c0d02;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .reorder-btn svg{width:16px;height:16px;stroke:var(--accent-ink);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .reorder-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
   .theme-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .theme-opt{
@@ -873,8 +917,8 @@
     position:absolute;top:50%;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;
     background:var(--muted);transform:translateY(-50%);transition:transform .2s ease,background-color .2s ease;
   }
-  .switch[aria-checked="true"]{background:linear-gradient(135deg,#ffb300,#ff8a00);border-color:transparent}
-  .switch[aria-checked="true"] i{background:#1c0d02;transform:translateY(-50%) translateX(-22px)}
+  .switch[aria-checked="true"]{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));border-color:transparent}
+  .switch[aria-checked="true"] i{background:var(--accent-ink);transform:translateY(-50%) translateX(-22px)}
   html[dir="ltr"] .switch[aria-checked="true"] i{transform:translateY(-50%) translateX(22px)}
 
   /* ---------- English (LTR) layout fixes ---------- */
@@ -925,16 +969,16 @@
   .lightbox figcaption{
     font-family:"Changa",sans-serif;font-weight:700;font-size:clamp(1.02rem,4vw,1.4rem);
     line-height:1.4;text-align:center;color:#fff6ea;
-    background:rgba(43,22,10,.92);border:1px solid rgba(255,179,0,.45);
+    background:rgba(43,22,10,.92);border:1px solid rgba(var(--accent2-rgb),.45);
     border-radius:999px;padding:7px 18px;max-width:100%;
   }
   .lightbox-close{
     position:fixed;top:calc(11px + env(safe-area-inset-top,0px));inset-inline-end:11px;z-index:2;
-    width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,179,0,.55);
+    width:46px;height:46px;border-radius:50%;border:1px solid rgba(var(--accent2-rgb),.55);
     background:rgba(43,22,10,.94);color:#fff6ea;font-size:1.5rem;line-height:1;
     display:grid;place-items:center;box-shadow:0 12px 28px rgba(0,0,0,.5);
   }
-  .lightbox-close:hover{background:var(--orange);color:#1c0d02}
+  .lightbox-close:hover{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink)}
   .lightbox-close:focus-visible{outline:3px solid var(--orange-2);outline-offset:3px}
 
   @media (max-width:860px){
@@ -971,7 +1015,7 @@
   /* ---------- «عرض المنيو» button + printed-menu viewer ---------- */
   .menu-btn{
     display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 12px;
-    border:1.5px solid rgba(255,138,0,.65);border-radius:999px;background:var(--icon-bg);
+    border:1.5px solid rgba(var(--accent-rgb),.65);border-radius:999px;background:var(--icon-bg);
     color:var(--ink);font-weight:900;font-size:.88rem;white-space:nowrap;
   }
   .menu-btn svg{width:18px;height:18px;flex:none;stroke:var(--orange-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -993,19 +1037,19 @@
   .mv-title{display:flex;align-items:center;gap:9px;font-family:"Changa",sans-serif;font-weight:800;font-size:1.18rem;line-height:1.2}
   .mv-title svg{width:22px;height:22px;stroke:var(--orange-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .mv-count{
-    direction:ltr;background:rgba(255,138,0,.16);border:1px solid rgba(255,179,0,.5);
-    color:#ffb300;border-radius:999px;padding:2px 10px;
+    direction:ltr;background:rgba(var(--accent-rgb),.16);border:1px solid rgba(var(--accent2-rgb),.5);
+    color:var(--grad-a);border-radius:999px;padding:2px 10px;
     font-family:"Tajawal",sans-serif;font-weight:900;font-size:.82rem;
   }
   .mv-tools{display:flex;gap:8px}
   .mv-icon-btn{
     width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
-    border:1px solid rgba(255,179,0,.55);background:rgba(43,22,10,.94);color:#fff6ea;
+    border:1px solid rgba(var(--accent2-rgb),.55);background:rgba(43,22,10,.94);color:#fff6ea;
     font-size:1.45rem;line-height:1;box-shadow:0 10px 24px rgba(0,0,0,.45);
   }
   .mv-icon-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-  .mv-icon-btn:hover{background:var(--orange);color:#1c0d02}
-  .mv-icon-btn[aria-pressed="true"]{background:linear-gradient(135deg,#ffb300,#ff8a00);color:#1c0d02;border-color:transparent}
+  .mv-icon-btn:hover{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink)}
+  .mv-icon-btn[aria-pressed="true"]{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);border-color:transparent}
   .mv-icon-btn:focus-visible,.mv-arrow:focus-visible,.mv-thumb:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
   .mv-stage{
     flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;
@@ -1014,7 +1058,7 @@
   }
   .mv-stage img{
     max-width:min(100%,1120px);max-height:100%;width:auto;height:auto;object-fit:contain;
-    border-radius:14px;border:1px solid rgba(255,179,0,.45);
+    border-radius:14px;border:1px solid rgba(var(--accent2-rgb),.45);
     box-shadow:0 24px 56px rgba(0,0,0,.65);cursor:zoom-in;
   }
   .mv-stage.is-zoomed{display:block;padding:4px 0 10px}
@@ -1025,10 +1069,10 @@
   .mv-arrow{
     position:absolute;top:50%;transform:translateY(-50%);z-index:2;
     width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
-    border:1px solid rgba(255,179,0,.5);background:rgba(28,13,2,.78);color:#fff6ea;
+    border:1px solid rgba(var(--accent2-rgb),.5);background:rgba(28,13,2,.78);color:#fff6ea;
     box-shadow:0 10px 24px rgba(0,0,0,.45);
   }
-  .mv-arrow:hover{background:var(--orange);color:#1c0d02}
+  .mv-arrow:hover{background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink)}
   .mv-arrow:disabled{opacity:.35;cursor:default}
   .mv-arrow:disabled:hover{background:rgba(28,13,2,.78);color:#fff6ea}
   .mv-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1043,11 +1087,11 @@
   .mv-thumbs{display:flex;justify-content:center;gap:9px}
   .mv-thumb{
     display:flex;flex-direction:column;align-items:center;gap:5px;
-    padding:6px 8px 7px;border-radius:13px;border:1.5px solid rgba(255,179,0,.3);
+    padding:6px 8px 7px;border-radius:13px;border:1.5px solid rgba(var(--accent2-rgb),.3);
     background:rgba(43,22,10,.9);color:#d8bfa4;font-weight:900;font-size:.82rem;
   }
   .mv-thumb img{width:74px;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:#2b160a}
-  .mv-thumb.is-active{border-color:var(--orange);color:#ffb300;box-shadow:0 0 14px rgba(255,138,0,.4)}
+  .mv-thumb.is-active{border-color:var(--orange);color:var(--grad-a);box-shadow:0 0 14px rgba(var(--accent-rgb),.4)}
   .mv-hint{margin:9px 0 0;color:#d8bfa4;font-weight:700;font-size:.83rem;line-height:1.6}
   @media (max-width:640px){
     .top-in{gap:5px}
@@ -1070,7 +1114,7 @@
        the WELL DONE wordmark steps aside, the logo itself stays */
     .brand .name{display:none}
   }
-  html[data-theme="light"] h1 .hl{text-shadow:0 0 12px rgba(255,138,0,.28)}
+  html[data-theme="light"] h1 .hl{text-shadow:0 0 12px rgba(var(--accent-rgb),.28)}
   @media print{
     html.cards-reveal .item.is-in{animation:none}
   }
@@ -1107,6 +1151,121 @@
   html[data-images="off"] .hero-media{display:none}
   html[data-images="off"] .hero-in{grid-template-columns:minmax(0,640px)}
   html[data-images="off"] .item .photo-btn{display:none}
+
+  /* settings: hide an item from your own menu (eye button on the card,
+     bring it back from Settings → Hidden Items) */
+  .item-title-row{display:flex;align-items:flex-start;gap:8px}
+  .item-title-row h3{flex:1;min-width:0}
+  .hide-item-btn{
+    flex:none;width:34px;height:34px;margin-top:-4px;border-radius:50%;padding:0;
+    border:1px solid var(--line);background:var(--ghost-bg);color:var(--muted);
+    display:grid;place-items:center;
+  }
+  .hide-item-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .hide-item-btn:hover{color:var(--error);border-color:var(--error)}
+  .hide-item-btn:active{transform:scale(.94)}
+  .hide-item-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
+  .hidden-list{display:grid;gap:7px}
+  .hidden-row{
+    display:flex;align-items:center;gap:9px;border:1px solid var(--line);
+    border-radius:12px;background:var(--bg);padding:7px 11px;
+  }
+  .hidden-row .nm{flex:1;min-width:0;font-weight:800;line-height:1.5}
+  .unhide-btn{
+    flex:none;min-height:40px;padding:7px 15px;border-radius:10px;
+    border:1.5px solid var(--orange);background:var(--icon-bg);
+    color:var(--ink);font-weight:900;font-size:.9rem;
+  }
+  .unhide-btn:active{transform:scale(.97)}
+  .unhide-btn:focus-visible,.show-all-btn:focus-visible,.reset-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
+  .show-all-btn{
+    width:100%;min-height:44px;border-radius:11px;border:1.5px solid var(--orange);
+    background:var(--icon-bg);color:var(--ink);font-weight:900;font-size:.92rem;
+  }
+  .show-all-btn:active{transform:scale(.98)}
+  .hidden-empty{color:var(--muted);font-weight:700;font-size:.86rem;line-height:1.65;margin:0}
+  .seg-opt .swatch{
+    width:17px;height:17px;border-radius:50%;flex:none;
+    border:2px solid rgba(255,255,255,.4);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
+  }
+  .swatch-orange{background:linear-gradient(135deg,#ffb300,#ff8a00)}
+  .swatch-red{background:linear-gradient(135deg,#ff7a59,#e0321c)}
+  .swatch-green{background:linear-gradient(135deg,#3ddc74,#15a34a)}
+  .reset-btn{
+    width:100%;min-height:48px;border-radius:12px;padding:10px 14px;
+    border:1.5px solid var(--closed-border);background:var(--closed-bg);
+    color:var(--closed-ink);font-weight:900;font-size:.95rem;
+  }
+  .reset-btn:active{transform:scale(.98)}
+  .reset-btn.confirm{background:var(--closed-ink);color:#fff6ea;border-color:transparent}
+
+  /* settings: large buttons — bigger add + quantity targets */
+  html[data-buttons="big"] .add-btn{min-height:54px;padding:12px 20px;font-size:1.02rem;border-radius:14px}
+  html[data-buttons="big"] .add-btn svg{width:20px;height:20px}
+  html[data-buttons="big"] .album-add{min-height:54px;padding:12px 20px;font-size:1.02rem}
+  html[data-buttons="big"] .album-add svg{width:20px;height:20px}
+  html[data-buttons="big"] .upsell-add{min-height:52px;padding:11px 18px;font-size:1rem}
+  html[data-buttons="big"] .suggest-add{width:54px;height:54px}
+  html[data-buttons="big"] .variants button{min-height:52px;padding:10px 16px;font-size:.96rem}
+  html[data-buttons="big"] .qty{gap:6px;padding:5px}
+  html[data-buttons="big"] .qty button{width:46px;height:46px;font-size:1.35rem}
+  html[data-buttons="big"] .qty .n{min-width:32px;font-size:1.08rem}
+  html[data-buttons="big"] .hide-item-btn{width:42px;height:42px}
+  html[data-buttons="big"] .unhide-btn{min-height:48px}
+
+  /* settings: menu photo size on the cards (small = as before) */
+  html[data-photo-size="large"] .item img.thumb{width:108px;height:108px;border-radius:14px}
+
+  /* settings: bottom order bar / floating WhatsApp button on or off */
+  html[data-cartbar="off"] .cart-bar{display:none !important}
+  html[data-wafloat="off"] .wa-float{display:none}
+
+  /* ---------- «امسك الشاورما» mini game (just for fun, no prizes) ---------- */
+  .game-modal{
+    position:fixed;inset:0;z-index:112;display:flex;align-items:center;justify-content:center;
+    background:var(--overlay-bg);padding:14px;
+    padding-bottom:calc(14px + var(--bottom-safe));
+  }
+  .game-modal[hidden]{display:none}
+  .game-card{
+    background:var(--bg-2);border:1px solid var(--line);border-radius:18px;
+    width:min(430px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;
+    padding:16px;box-shadow:0 28px 60px rgba(0,0,0,.5);
+  }
+  .game-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .game-head h2{font-family:"Changa",sans-serif;margin:0;font-size:1.3rem;line-height:1.3}
+  .game-head .close-btn{margin-inline-start:auto;flex:none}
+  .game-hud{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;
+    font-weight:900;font-size:.92rem;
+  }
+  .game-hud .hud-box{
+    border:1px solid var(--line);border-radius:999px;background:var(--panel);
+    padding:5px 13px;display:inline-flex;align-items:center;gap:6px;
+  }
+  .game-hud .hud-box b{color:var(--orange-2);font-size:1.02rem}
+  .game-hearts{margin-inline-start:auto;display:inline-flex;gap:3px;font-size:1.15rem;line-height:1}
+  .game-hearts span{color:var(--pink)}
+  .game-hearts span.lost{color:var(--line)}
+  .game-stage{position:relative;border-radius:15px;overflow:hidden;border:1px solid var(--line)}
+  #gameCanvas{display:block;width:100%;height:auto;touch-action:none;background:#221109}
+  .game-overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;text-align:center;padding:22px;color:#fff6ea;
+    background:rgba(16,7,2,.72);
+  }
+  .game-overlay[hidden]{display:none}
+  .game-overlay h3{font-family:"Changa",sans-serif;margin:0;font-size:1.55rem;line-height:1.35}
+  .game-overlay p{margin:0;color:#d8bfa4;font-weight:700;line-height:1.75;max-width:30em}
+  .game-overlay .final-score{font-family:"Changa",sans-serif;font-size:2.1rem;font-weight:800;color:var(--grad-a);line-height:1.2}
+  .game-start-btn{
+    min-height:52px;padding:12px 30px;border-radius:13px;border:0;
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);
+    font-weight:900;font-size:1.05rem;box-shadow:0 10px 24px rgba(0,0,0,.4);
+  }
+  .game-start-btn:active{transform:scale(.97)}
+  .game-start-btn:focus-visible{outline:3px solid #fff6ea;outline-offset:2px}
+  .game-hint{color:var(--muted);font-weight:700;font-size:.85rem;line-height:1.65;text-align:center;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -1530,6 +1689,52 @@
           <span class="txt"><b>إظهار الصور</b><small>اقفلها لو النت ضعيف، المنيو يفتح أسرع من غير صور</small></span>
           <button type="button" class="switch" id="imagesSwitch" role="switch" aria-checked="true" aria-label="إظهار الصور"><i></i></button>
         </div>
+        <div class="set-group">
+          <p class="set-label">لون الموقع</p>
+          <p class="set-hint">اختار لون التمييز اللي يعجبك.</p>
+          <div class="seg-opts cols-3" role="group" aria-label="لون الموقع">
+            <button type="button" class="seg-opt" data-accent-choice="orange" aria-pressed="true"><span class="swatch swatch-orange" aria-hidden="true"></span>برتقالي</button>
+            <button type="button" class="seg-opt" data-accent-choice="red" aria-pressed="false"><span class="swatch swatch-red" aria-hidden="true"></span>أحمر</button>
+            <button type="button" class="seg-opt" data-accent-choice="green" aria-pressed="false"><span class="swatch swatch-green" aria-hidden="true"></span>أخضر</button>
+          </div>
+        </div>
+        <div class="set-group">
+          <p class="set-label">ترتيب الأصناف حسب السعر</p>
+          <div class="seg-opts cols-3" role="group" aria-label="ترتيب الأصناف حسب السعر">
+            <button type="button" class="seg-opt" data-sort-choice="default" aria-pressed="true">الافتراضي</button>
+            <button type="button" class="seg-opt" data-sort-choice="asc" aria-pressed="false">الأرخص أولاً</button>
+            <button type="button" class="seg-opt" data-sort-choice="desc" aria-pressed="false">الأغلى أولاً</button>
+          </div>
+        </div>
+        <div class="set-group">
+          <p class="set-label">حجم صور المنيو</p>
+          <div class="seg-opts cols-2" role="group" aria-label="حجم صور المنيو">
+            <button type="button" class="seg-opt" data-photo-choice="small" aria-pressed="true">صغيرة</button>
+            <button type="button" class="seg-opt" data-photo-choice="large" aria-pressed="false">كبيرة</button>
+          </div>
+        </div>
+        <div class="switch-row">
+          <span class="txt"><b>أزرار كبيرة</b><small>تكبّر أزرار الإضافة والكمية</small></span>
+          <button type="button" class="switch" id="bigButtonsSwitch" role="switch" aria-checked="false" aria-label="أزرار كبيرة"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <span class="txt"><b>إظهار شريط الطلب</b><small>السلة والمجموع وزر «اطلب» تحت الشاشة</small></span>
+          <button type="button" class="switch" id="cartBarSwitch" role="switch" aria-checked="true" aria-label="إظهار شريط الطلب"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <span class="txt"><b>إظهار زر واتساب</b><small>الزر العائم للاستفسار السريع</small></span>
+          <button type="button" class="switch" id="waFloatSwitch" role="switch" aria-checked="true" aria-label="إظهار زر واتساب"><i></i></button>
+        </div>
+        <div class="set-group">
+          <p class="set-label">الأصناف المخفية</p>
+          <p class="set-hint">دوس على علامة العين على كارت أي صنف عشان تخفيه من المنيو عندك.</p>
+          <div class="hidden-list" id="hiddenList"></div>
+        </div>
+        <div class="set-group">
+          <p class="set-label">إعادة ضبط الإعدادات</p>
+          <p class="set-hint">يرجع كل الإعدادات زي ما كانت، ويظهر الأصناف المخفية.</p>
+          <button type="button" class="reset-btn" id="resetSettingsBtn">إعادة ضبط الإعدادات</button>
+        </div>
       </section>
 
       <button type="button" class="side-item" id="sideCartBtn">
@@ -1549,6 +1754,12 @@
         <p class="panel-lead">آخر طلبات بعتّها من الموقع، محفوظة على جهازك بس. دوس «اطلب تاني» وهنرجّعها لك في السلة.</p>
         <div class="orders-list" id="ordersList"></div>
       </section>
+
+      <button type="button" class="side-item" id="sideGameBtn" aria-haspopup="dialog">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="10.5" r=".6" fill="currentColor"/><circle cx="18" cy="13.5" r=".6" fill="currentColor"/><path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.8l.9 4A3 3 0 0 0 5.9 17c.8 0 1.5-.4 2-1l1.2-1.5h5.8L16.1 16c.5.6 1.2 1 2 1a3 3 0 0 0 2.9-2.2l.9-4A4.7 4.7 0 0 0 17.3 5z"/></svg></span>
+        العب
+        <span class="meta">امسك الشاورما</span>
+      </button>
 
       <button type="button" class="side-item js-install-btn">
         <span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M12 7v7M9.5 11.5 12 14l2.5-2.5M10.5 18.5h3"/></svg></span>
@@ -1715,6 +1926,32 @@
   </div>
 </div>
 
+<!-- «امسك الشاورما» mini game: catch the falling wraps in the bread.
+     Just for fun — no discounts, no prizes. Labels are painted by JS. -->
+<div class="game-modal" id="gameModal" hidden role="dialog" aria-modal="true" aria-labelledby="gameTitle">
+  <div class="game-card">
+    <div class="game-head">
+      <h2 id="gameTitle">امسك الشاورما</h2>
+      <button class="close-btn" id="gameClose" type="button" aria-label="اقفل اللعبة">✕</button>
+    </div>
+    <div class="game-hud">
+      <span class="hud-box"><span id="gameScoreLabel">النقاط</span> <b id="gameScore">0</b></span>
+      <span class="hud-box"><span id="gameBestLabel">أعلى نتيجة</span> <b id="gameBest">0</b></span>
+      <span class="game-hearts" id="gameHearts" aria-label="المحاولات المتبقية"></span>
+    </div>
+    <div class="game-stage">
+      <canvas id="gameCanvas" width="360" height="480"></canvas>
+      <div class="game-overlay" id="gameOverlay">
+        <h3 id="gameOverlayTitle">امسك الشاورما</h3>
+        <p id="gameOverlayText"></p>
+        <div class="final-score" id="gameFinalScore" hidden></div>
+        <button type="button" class="game-start-btn" id="gameStartBtn">ابدأ اللعب</button>
+      </div>
+    </div>
+    <p class="game-hint" id="gameHint"></p>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1744,6 +1981,30 @@ try{
 function motionReduced(){
   return REDUCE_MOTION || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
+
+/* more settings, all remembered on this device: large add/quantity
+   buttons, site accent colour, menu sort by price, menu photo size,
+   bottom order bar + floating WhatsApp button on/off, and the items
+   the customer hid from their own menu */
+var BIG_BUTTONS=false, ACCENT="orange", SORT_MODE="default", PHOTO_SIZE="small";
+var SHOW_CART_BAR=true, SHOW_WA_FLOAT=true, HIDDEN_ITEMS=[];
+try{
+  BIG_BUTTONS=localStorage.getItem("welldone-big-buttons")==="1";
+  var savedAccent=localStorage.getItem("welldone-accent");
+  if(savedAccent==="red"||savedAccent==="green") ACCENT=savedAccent;
+  var savedSort=localStorage.getItem("welldone-sort");
+  if(savedSort==="asc"||savedSort==="desc") SORT_MODE=savedSort;
+  if(localStorage.getItem("welldone-photo-size")==="large") PHOTO_SIZE="large";
+  SHOW_CART_BAR=localStorage.getItem("welldone-cart-bar")!=="0";
+  SHOW_WA_FLOAT=localStorage.getItem("welldone-wa-float")!=="0";
+  var savedHidden=JSON.parse(localStorage.getItem("welldone-hidden-items")||"[]");
+  if(Array.isArray(savedHidden)) HIDDEN_ITEMS=savedHidden.filter(function(n){return typeof n==="string";});
+}catch(e){}
+function isHiddenItem(name){ return HIDDEN_ITEMS.indexOf(name)!==-1; }
+function saveHiddenItems(){
+  try{ localStorage.setItem("welldone-hidden-items",JSON.stringify(HIDDEN_ITEMS)); }catch(e){}
+}
+function itemPrice(it){ return it.prices ? it.prices[0] : it.price; }
 function vibrateOnAdd(){
   if(VIBRATE_ON && navigator.vibrate){ try{ navigator.vibrate(15); }catch(e){} }
 }
@@ -1897,6 +2158,19 @@ var STR_EN={
 "هزة خفيفة لما تضيف حاجة للسلة":"A light buzz when you add something to your cart",
 "إظهار الصور":"Show Photos",
 "اقفلها لو النت ضعيف، المنيو يفتح أسرع من غير صور":"Turn off on a weak connection — the menu loads faster without photos",
+"لون الموقع":"Site Color","اختار لون التمييز اللي يعجبك.":"Pick the accent color you like.",
+"برتقالي":"Orange","أحمر":"Red","أخضر":"Green",
+"ترتيب الأصناف حسب السعر":"Sort Items by Price","الافتراضي":"Default",
+"الأرخص أولاً":"Cheapest First","الأغلى أولاً":"Most Expensive First",
+"حجم صور المنيو":"Menu Photo Size","صغيرة":"Small","كبيرة":"Large",
+"أزرار كبيرة":"Large Buttons","تكبّر أزرار الإضافة والكمية":"Makes the add and quantity buttons bigger",
+"إظهار شريط الطلب":"Show Order Bar","السلة والمجموع وزر «اطلب» تحت الشاشة":"Cart, total and the “Order” button at the bottom of the screen",
+"إظهار زر واتساب":"Show WhatsApp Button","الزر العائم للاستفسار السريع":"The floating button for quick questions",
+"الأصناف المخفية":"Hidden Items",
+"دوس على علامة العين على كارت أي صنف عشان تخفيه من المنيو عندك.":"Tap the eye icon on any item card to hide it from your menu.",
+"إعادة ضبط الإعدادات":"Reset Settings",
+"يرجع كل الإعدادات زي ما كانت، ويظهر الأصناف المخفية.":"Puts every setting back to how it was, and shows hidden items again.",
+"العب":"Play","امسك الشاورما":"Catch the Shawarma",
 "سلتك فاضية":"Your cart is empty","طلباتي السابقة":"My Previous Orders","اطلب تاني بضغطة":"Reorder in one tap",
 "آخر طلبات بعتّها من الموقع، محفوظة على جهازك بس. دوس «اطلب تاني» وهنرجّعها لك في السلة.":
 "Your latest orders from the site, saved on your device only. Tap “Reorder” and we will put them back in your cart.",
@@ -1994,7 +2268,8 @@ var DYNAMIC_IDS={menuSections:1,catNav:1,sideCats:1,cartLines:1,cartUpsells:1,ca
   ordersList:1,themeMeta:1,sideCartMeta:1,sideOrdersMeta:1,ratingLabel:1,savedNote:1,
   thanksText:1,toast:1,albumLive:1,drawerCount:1,cartBarLabel:1,cartBarTotal:1,
   checkoutTitle:1,pickupNote:1,usualWrap:1,scheduleLabel:1,menuViewer:1,
-  cartReminder:1,closingSoon:1,addrSlots:1,searchSuggest:1,cartBarCta:1};
+  cartReminder:1,closingSoon:1,addrSlots:1,searchSuggest:1,cartBarCta:1,
+  hiddenList:1,resetSettingsBtn:1,gameModal:1};
 function inDynamic(node){
   var el=node.nodeType===1?node:node.parentElement;
   while(el){
@@ -2247,20 +2522,49 @@ var PLUS_SVG='<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-lin
 
 /* ---------- render category nav + menu (re-run on language switch) ---------- */
 var selectedVariants={}; /* item name -> variant index, kept across re-renders */
+var EYE_OFF_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 9.9a3 3 0 1 0 4.2 4.2"/><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.7 2.7"/><path d="M6.6 6.6A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="m2 2 20 20"/></svg>';
 function renderMenu(){
-  document.getElementById("catNav").innerHTML = MENU.map(function(cat,i){
+  /* hidden items leave the menu entirely; a section whose items are all
+     hidden leaves the nav too. Sorting is inside each section, by the
+     first (cheapest) size price, stable for equal prices. */
+  var visibleCats=MENU.map(function(cat){
+    var items=cat.items.filter(function(it){ return !isHiddenItem(it.name); });
+    if(SORT_MODE!=="default"){
+      items=items.map(function(it,i){ return {it:it,i:i}; })
+        .sort(function(a,b){
+          var d=itemPrice(a.it)-itemPrice(b.it);
+          if(SORT_MODE==="desc") d=-d;
+          return d || a.i-b.i;
+        })
+        .map(function(x){ return x.it; });
+    }
+    return {cat:cat,items:items};
+  }).filter(function(x){ return x.items.length; });
+
+  document.getElementById("catNav").innerHTML = visibleCats.map(function(x,i){
+    var cat=x.cat;
     return '<a class="cat-chip'+(i===0?' active':'')+'" href="#cat-'+cat.id+'" data-cat="'+cat.id+'">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat.icon]+'</svg>'+esc(catChip(cat))+'</a>';
   }).join("");
 
   /* quick links to every menu section, inside the hamburger side menu */
-  document.getElementById("sideCats").innerHTML = MENU.map(function(cat){
+  document.getElementById("sideCats").innerHTML = visibleCats.map(function(x){
+    var cat=x.cat;
     return '<a class="side-cat" href="#cat-'+cat.id+'" data-side-cat="'+cat.id+'">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat.icon]+'</svg><span>'+esc(catTitle(cat))+'</span></a>';
   }).join("");
 
-  document.getElementById("menuSections").innerHTML = MENU.map(function(cat){
-    var items = cat.items.map(function(it){
+  if(!visibleCats.length){
+    document.getElementById("menuSections").innerHTML =
+      '<p class="no-results show">'+t("كل الأصناف مخفية عندك. تقدر ترجّعها من الإعدادات ← الأصناف المخفية.",
+        "Every item is hidden on your device. Bring them back from Settings → Hidden Items.")+'</p>';
+    refreshSearchCache();
+    return;
+  }
+
+  document.getElementById("menuSections").innerHTML = visibleCats.map(function(x){
+    var cat=x.cat;
+    var items = x.items.map(function(it){
       var dName=dispName(it.name), dDesc=it.desc?dispDesc(it.desc):"";
       var thumb = (IMAGES_ON && it.img)
         ? '<button type="button" class="photo-btn" data-photo data-caption="'+esc(dName+(dDesc?" — "+dDesc:""))+'" aria-label="'+esc(t("اعرض صورة "+it.name+" بحجم كبير","View a large photo of "+dName))+'">' +
@@ -2283,7 +2587,11 @@ function renderMenu(){
       }
       var searchText=(cat.title+" "+(CAT_EN[cat.id]?CAT_EN[cat.id].title:"")+" "+it.name+" "+(ITEM_EN[it.name]||"")+" "+(it.desc||"")+" "+(it.desc?(DESC_EN[it.desc]||""):"")).toLowerCase();
       return '<article class="item" data-name="'+esc(it.name)+'" data-search="'+esc(searchText)+'">' +
-        thumb + '<div class="item-main"><h3>'+esc(dName)+'</h3>'+desc+mealSidesHtml(it.name)+
+        thumb + '<div class="item-main"><div class="item-title-row"><h3>'+esc(dName)+'</h3>' +
+        '<button type="button" class="hide-item-btn" data-hide-item="'+esc(it.name)+'" ' +
+        'aria-label="'+esc(t("اخفي "+it.name+" من المنيو عندي","Hide "+dName+" from my menu"))+'" ' +
+        'title="'+esc(t("اخفي الصنف ده من المنيو عندي","Hide this item from my menu"))+'">'+EYE_OFF_SVG+'</button></div>' +
+        desc+mealSidesHtml(it.name)+
         '<div class="item-foot">'+foot+'</div></div></article>';
     }).join("");
     var hint=catHint(cat);
@@ -2474,7 +2782,7 @@ function renderCart(){
   var sideMeta=document.getElementById("sideCartMeta");
   if(sideMeta) sideMeta.textContent = tot.count ? (tot.count+t(" صنف • "," item(s) • ")+money(tot.subtotal)) : t("سلتك فاضية","Your cart is empty");
   var bar=document.getElementById("cartBar");
-  var barShow=tot.count>0 && !document.getElementById("drawer").classList.contains("open");
+  var barShow=SHOW_CART_BAR && tot.count>0 && !document.getElementById("drawer").classList.contains("open");
   bar.classList.toggle("show",barShow);
   document.body.classList.toggle("has-cart-bar",barShow);
   if (barShow){
@@ -2514,9 +2822,11 @@ function renderCart(){
       'aria-label="'+esc(t("ملحوظة على ","Note for ")+dispName(l.name))+'" /></div>' +
       '</div><div class="lt">'+money(l.qty*l.price)+'</div></div>';
   }).join("");
-  upsellsEl.innerHTML='<div class="upsell"><h3>'+t("زوّد على طلبك","Add to Your Order")+'</h3>' +
+  var visibleUpsells=UPSELLS.filter(function(u){ return !isHiddenItem(u.name); });
+  upsellsEl.innerHTML=!visibleUpsells.length ? "" :
+    '<div class="upsell"><h3>'+t("زوّد على طلبك","Add to Your Order")+'</h3>' +
     '<p class="lead">'+t("حاجة صغيرة على جنب تكمّل الوجبة؟ دوس «ضيف» وهتتضاف لطلبك على طول.","A little something on the side to complete your meal? Tap “Add” and it joins your order right away.")+'</p>' +
-    '<div class="upsell-grid">' + UPSELLS.map(function(u){
+    '<div class="upsell-grid">' + visibleUpsells.map(function(u){
       var key=u.name+"|"+u.variant;
       var inCart=cart[key];
       var uDisplay=LANG==="en"?(u.displayEn||u.display):u.display;
@@ -2541,6 +2851,17 @@ function renderCart(){
 
 /* ---------- interactions ---------- */
 document.addEventListener("click", function(e){
+  var hideBtn=e.target.closest("[data-hide-item]");
+  if (hideBtn){
+    var hideName=hideBtn.dataset.hideItem;
+    if(!isHiddenItem(hideName)) HIDDEN_ITEMS.push(hideName);
+    saveHiddenItems();
+    renderMenu();
+    paintHiddenList();
+    toast(t("اتخفى: ","Hidden: ")+dispName(hideName)+
+      t(" — تقدر ترجّعه من الإعدادات"," — bring it back anytime from Settings"));
+    return;
+  }
   var vb=e.target.closest("[data-variant-btn]");
   if (vb){
     var group=vb.parentElement;
@@ -2850,6 +3171,7 @@ function suggestionMatches(q){
   var starts=[],contains=[],byCat=[];
   MENU.forEach(function(cat){
     cat.items.forEach(function(it){
+      if(isHiddenItem(it.name)) return;
       var ar=normSearch(it.name), en=(ITEM_EN[it.name]||"").toLowerCase();
       var entry={cat:cat,it:it};
       if(ar.indexOf(nq)===0 || en.indexOf(nq)===0) starts.push(entry);
@@ -3559,9 +3881,69 @@ function paintSettings(){
     b.classList.toggle("sel",sel);
     b.setAttribute("aria-pressed",sel?"true":"false");
   });
+  var bigSw=document.getElementById("bigButtonsSwitch");
+  if(bigSw) bigSw.setAttribute("aria-checked",BIG_BUTTONS?"true":"false");
+  var cartBarSw=document.getElementById("cartBarSwitch");
+  if(cartBarSw) cartBarSw.setAttribute("aria-checked",SHOW_CART_BAR?"true":"false");
+  var waSw=document.getElementById("waFloatSwitch");
+  if(waSw) waSw.setAttribute("aria-checked",SHOW_WA_FLOAT?"true":"false");
+  document.querySelectorAll("[data-accent-choice]").forEach(function(b){
+    var sel=b.dataset.accentChoice===ACCENT;
+    b.classList.toggle("sel",sel);
+    b.setAttribute("aria-pressed",sel?"true":"false");
+  });
+  document.querySelectorAll("[data-sort-choice]").forEach(function(b){
+    var sel=b.dataset.sortChoice===SORT_MODE;
+    b.classList.toggle("sel",sel);
+    b.setAttribute("aria-pressed",sel?"true":"false");
+  });
+  document.querySelectorAll("[data-photo-choice]").forEach(function(b){
+    var sel=b.dataset.photoChoice===PHOTO_SIZE;
+    b.classList.toggle("sel",sel);
+    b.setAttribute("aria-pressed",sel?"true":"false");
+  });
+  paintHiddenList();
+  paintResetBtn();
   paintFulfillment();
   refreshTheme();
 }
+
+/* hidden items list inside Settings — bring one back, or all of them */
+function paintHiddenList(){
+  var wrap=document.getElementById("hiddenList");
+  if(!wrap) return;
+  if(!HIDDEN_ITEMS.length){
+    wrap.innerHTML='<p class="hidden-empty">'+
+      t("مفيش أصناف مخفية دلوقتي.","No hidden items right now.")+'</p>';
+    return;
+  }
+  wrap.innerHTML=HIDDEN_ITEMS.map(function(name){
+    return '<div class="hidden-row"><span class="nm">'+esc(dispName(name))+'</span>' +
+      '<button type="button" class="unhide-btn" data-unhide="'+esc(name)+'">'+
+      t("إظهار","Show")+'</button></div>';
+  }).join("") + (HIDDEN_ITEMS.length>1
+    ? '<button type="button" class="show-all-btn" data-unhide-all>'+
+      t("إظهار الكل","Show All")+'</button>'
+    : "");
+}
+document.getElementById("hiddenList").addEventListener("click",function(e){
+  var all=e.target.closest("[data-unhide-all]");
+  var one=e.target.closest("[data-unhide]");
+  if(all){
+    HIDDEN_ITEMS=[];
+    saveHiddenItems();
+    renderMenu();
+    paintHiddenList();
+    toast(t("كل الأصناف المخفية ظهرت تاني ✓","All hidden items are back ✓"));
+  }else if(one){
+    var name=one.dataset.unhide;
+    HIDDEN_ITEMS=HIDDEN_ITEMS.filter(function(n){ return n!==name; });
+    saveHiddenItems();
+    renderMenu();
+    paintHiddenList();
+    toast(t("ظهر تاني: ","Back on the menu: ")+dispName(name));
+  }
+});
 document.getElementById("autoThemeSwitch").addEventListener("click",function(){
   AUTO_THEME=!AUTO_THEME;
   try{ localStorage.setItem("welldone-theme-auto",AUTO_THEME?"1":"0"); }catch(e){}
@@ -3621,6 +4003,119 @@ document.getElementById("imagesSwitch").addEventListener("click",function(){
   document.dispatchEvent(new Event("wd:images"));
   paintSettings();
   toast(IMAGES_ON ? t("الصور ظهرت","Photos are on") : t("الصور اتقفلت — المنيو من غير صور","Photos are off — menu without photos"));
+});
+document.getElementById("bigButtonsSwitch").addEventListener("click",function(){
+  BIG_BUTTONS=!BIG_BUTTONS;
+  try{ localStorage.setItem("welldone-big-buttons",BIG_BUTTONS?"1":"0"); }catch(e){}
+  if(BIG_BUTTONS) document.documentElement.setAttribute("data-buttons","big");
+  else document.documentElement.removeAttribute("data-buttons");
+  paintSettings();
+  toast(BIG_BUTTONS ? t("الأزرار الكبيرة اشتغلت","Large buttons are on") : t("الأزرار الكبيرة اتقفلت","Large buttons are off"));
+});
+document.querySelectorAll("[data-accent-choice]").forEach(function(b){
+  b.addEventListener("click",function(){
+    ACCENT=b.dataset.accentChoice;
+    try{ localStorage.setItem("welldone-accent",ACCENT); }catch(e){}
+    if(ACCENT==="orange") document.documentElement.removeAttribute("data-accent");
+    else document.documentElement.setAttribute("data-accent",ACCENT);
+    paintSettings();
+    toast(t("لون الموقع بقى ","Site color is now ")+
+      (ACCENT==="red" ? t("أحمر","Red") : ACCENT==="green" ? t("أخضر","Green") : t("برتقالي","Orange")));
+  });
+});
+document.querySelectorAll("[data-sort-choice]").forEach(function(b){
+  b.addEventListener("click",function(){
+    SORT_MODE=b.dataset.sortChoice;
+    try{ localStorage.setItem("welldone-sort",SORT_MODE); }catch(e){}
+    renderMenu();
+    paintSettings();
+    toast(SORT_MODE==="asc" ? t("الأصناف مترتبة من الأرخص","Items sorted cheapest first")
+      : SORT_MODE==="desc" ? t("الأصناف مترتبة من الأغلى","Items sorted most expensive first")
+      : t("ترتيب الأصناف رجع للافتراضي","Item order is back to default"));
+  });
+});
+document.querySelectorAll("[data-photo-choice]").forEach(function(b){
+  b.addEventListener("click",function(){
+    PHOTO_SIZE=b.dataset.photoChoice;
+    try{ localStorage.setItem("welldone-photo-size",PHOTO_SIZE); }catch(e){}
+    if(PHOTO_SIZE==="large") document.documentElement.setAttribute("data-photo-size","large");
+    else document.documentElement.removeAttribute("data-photo-size");
+    paintSettings();
+    toast(PHOTO_SIZE==="large" ? t("صور المنيو بقت كبيرة","Menu photos are large now")
+      : t("صور المنيو بقت صغيرة","Menu photos are small now"));
+  });
+});
+document.getElementById("cartBarSwitch").addEventListener("click",function(){
+  SHOW_CART_BAR=!SHOW_CART_BAR;
+  try{ localStorage.setItem("welldone-cart-bar",SHOW_CART_BAR?"1":"0"); }catch(e){}
+  if(SHOW_CART_BAR) document.documentElement.removeAttribute("data-cartbar");
+  else document.documentElement.setAttribute("data-cartbar","off");
+  renderCart();
+  paintSettings();
+  toast(SHOW_CART_BAR ? t("شريط الطلب هيظهر تحت","The order bar will show at the bottom")
+    : t("شريط الطلب اتخفى","The order bar is hidden"));
+});
+document.getElementById("waFloatSwitch").addEventListener("click",function(){
+  SHOW_WA_FLOAT=!SHOW_WA_FLOAT;
+  try{ localStorage.setItem("welldone-wa-float",SHOW_WA_FLOAT?"1":"0"); }catch(e){}
+  if(SHOW_WA_FLOAT) document.documentElement.removeAttribute("data-wafloat");
+  else document.documentElement.setAttribute("data-wafloat","off");
+  paintSettings();
+  toast(SHOW_WA_FLOAT ? t("زر واتساب هيظهر","The WhatsApp button will show")
+    : t("زر واتساب اتخفى","The WhatsApp button is hidden"));
+});
+
+/* reset every setting back to how it was (cart, saved details, previous
+   orders and the game best score are not settings and stay). Two taps:
+   the first asks, the second does it, all in-page. */
+var resetConfirm=false, resetConfirmTimer=null;
+function paintResetBtn(){
+  var btn=document.getElementById("resetSettingsBtn");
+  if(!btn) return;
+  btn.classList.toggle("confirm",resetConfirm);
+  btn.textContent=resetConfirm
+    ? t("متأكد؟ دوس تاني عشان ترجع كل الإعدادات","Sure? Tap again to reset every setting")
+    : t("إعادة ضبط الإعدادات","Reset Settings");
+}
+document.getElementById("resetSettingsBtn").addEventListener("click",function(){
+  if(!resetConfirm){
+    resetConfirm=true;
+    paintResetBtn();
+    clearTimeout(resetConfirmTimer);
+    resetConfirmTimer=setTimeout(function(){ resetConfirm=false; paintResetBtn(); },4000);
+    return;
+  }
+  clearTimeout(resetConfirmTimer);
+  resetConfirm=false;
+  ["welldone-theme","welldone-theme-auto","welldone-font","welldone-lang",
+   "welldone-fulfillment","welldone-sound","welldone-reduce-motion",
+   "welldone-vibrate","welldone-images","welldone-big-buttons",
+   "welldone-accent","welldone-sort","welldone-photo-size",
+   "welldone-cart-bar","welldone-wa-float","welldone-hidden-items"]
+   .forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+  AUTO_THEME=false;
+  FULFILLMENT="delivery";
+  SOUND_ON=true;
+  REDUCE_MOTION=false;
+  VIBRATE_ON=true;
+  IMAGES_ON=true;
+  BIG_BUTTONS=false;
+  ACCENT="orange";
+  SORT_MODE="default";
+  PHOTO_SIZE="small";
+  SHOW_CART_BAR=true;
+  SHOW_WA_FLOAT=true;
+  HIDDEN_ITEMS=[];
+  var d=document.documentElement;
+  ["data-font","data-motion","data-images","data-buttons","data-accent",
+   "data-photo-size","data-cartbar","data-wafloat"]
+   .forEach(function(a){ d.removeAttribute(a); });
+  initCardReveal();
+  document.dispatchEvent(new Event("wd:motion"));
+  document.dispatchEvent(new Event("wd:images"));
+  if(LANG!=="ar") applyLanguage("ar",false);
+  else { renderMenu(); renderCart(); paintSettings(); }
+  toast("رجعنا كل الإعدادات زي ما كانت ✓");
 });
 paintSettings();
 
@@ -4005,6 +4500,358 @@ document.addEventListener("visibilitychange",function(){
       }
     });
   });
+})();
+
+/* ---------- «امسك الشاورما» mini game ----------
+   Shawarma wraps fall from the top; move the bread with mouse, touch
+   or arrow keys to catch them. 10 points a wrap, 30 for the golden
+   one, 3 hearts, and it speeds up the longer you last. Just for fun:
+   no discounts, no prizes — only the best score, kept on this device.
+   Reduce-motion makes it slower and calmer. */
+(function(){
+  var modal=document.getElementById("gameModal");
+  var canvas=document.getElementById("gameCanvas");
+  var ctx=canvas.getContext("2d");
+  var overlay=document.getElementById("gameOverlay");
+  var startBtn=document.getElementById("gameStartBtn");
+  var W=360, H=480, PLATE_Y=H-44, PLATE_HALF=54;
+  var state="idle"; /* idle | playing | paused | over */
+  var score=0, lives=3, items=[], texts=[], elapsed=0, spawnIn=0;
+  var plateX=W/2, rafId=null, lastTs=null, returnFocus=null;
+  var best=0;
+  try{ best=parseInt(localStorage.getItem("welldone-game-best"),10)||0; }catch(e){}
+
+  function saveBest(){
+    if(score>best){
+      best=score;
+      try{ localStorage.setItem("welldone-game-best",String(best)); }catch(e){}
+    }
+    document.getElementById("gameBest").textContent=best;
+  }
+  function paintHearts(){
+    var wrap=document.getElementById("gameHearts");
+    wrap.innerHTML="";
+    for(var i=0;i<3;i++){
+      var s=document.createElement("span");
+      s.textContent="♥";
+      if(i>=lives) s.className="lost";
+      wrap.appendChild(s);
+    }
+    wrap.setAttribute("aria-label",
+      t("المحاولات المتبقية: ","Lives left: ")+lives);
+  }
+  function paintHud(){
+    document.getElementById("gameScore").textContent=score;
+    document.getElementById("gameBest").textContent=Math.max(best,score);
+    paintHearts();
+  }
+  function paintTexts(){
+    document.getElementById("gameTitle").textContent=t("امسك الشاورما","Catch the Shawarma");
+    document.getElementById("gameClose").setAttribute("aria-label",t("اقفل اللعبة","Close the game"));
+    document.getElementById("gameScoreLabel").textContent=t("النقاط","Score");
+    document.getElementById("gameBestLabel").textContent=t("أعلى نتيجة","Best");
+    document.getElementById("gameHint").textContent=
+      t("حرّك العيش بالماوس أو صباعك أو الأسهم، وامسك الشاورما قبل ما تقع. الذهبية بـ٣٠ نقطة!",
+        "Move the bread with your mouse, finger or arrow keys, and catch the shawarma before it falls. The golden one is worth 30!");
+    var title=document.getElementById("gameOverlayTitle");
+    var text=document.getElementById("gameOverlayText");
+    var finalScore=document.getElementById("gameFinalScore");
+    if(state==="over"){
+      title.textContent=t("خلصت المحاولات!","Out of hearts!");
+      text.textContent=score>=best && score>0
+        ? t("دي أعلى نتيجة ليك لحد دلوقتي، برافو!","That is your best score yet, well done!")
+        : t("أعلى نتيجة ليك: ","Your best score: ")+best;
+      finalScore.hidden=false;
+      finalScore.textContent=score;
+      startBtn.textContent=t("العب تاني","Play Again");
+    }else if(state==="paused"){
+      title.textContent=t("استراحة","Paused");
+      text.textContent=t("خد نفسك، الشاورما مستنياك.","Take a breath — the shawarma is waiting.");
+      finalScore.hidden=true;
+      startBtn.textContent=t("كمّل اللعب","Keep Playing");
+    }else{
+      title.textContent=t("امسك الشاورما","Catch the Shawarma");
+      text.textContent=t("قطع الشاورما هتقع من فوق، حرّك العيش تحت وامسكها. عندك ٣ قلوب، والسرعة هتزيد كل شوية!",
+        "Shawarma wraps will fall from above — move the bread underneath and catch them. You have 3 hearts, and it keeps getting faster!");
+      finalScore.hidden=true;
+      startBtn.textContent=t("ابدأ اللعب","Start Playing");
+    }
+    paintHud();
+  }
+  document.addEventListener("wd:lang",paintTexts);
+
+  function fitCanvas(){
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=W*dpr;
+    canvas.height=H*dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+  function drawWrap(it){
+    ctx.save();
+    ctx.translate(it.x,it.y);
+    ctx.rotate(it.rot);
+    var w=54,h=30;
+    var grad=ctx.createLinearGradient(0,-h/2,0,h/2);
+    if(it.golden){ grad.addColorStop(0,"#ffe08a"); grad.addColorStop(1,"#f5a623"); }
+    else if(it.kind===1){ grad.addColorStop(0,"#f7cfa0"); grad.addColorStop(1,"#e08a52"); }
+    else if(it.kind===2){ grad.addColorStop(0,"#f9e2ae"); grad.addColorStop(1,"#eab54d"); }
+    else { grad.addColorStop(0,"#f6dcb2"); grad.addColorStop(1,"#dfae72"); }
+    ctx.fillStyle=grad;
+    roundRect(-w/2,-h/2,w,h,14);
+    ctx.fill();
+    ctx.strokeStyle="rgba(120,64,20,.55)";
+    ctx.lineWidth=1.6;
+    ctx.stroke();
+    /* toasted stripes */
+    ctx.strokeStyle="rgba(146,82,30,.6)";
+    ctx.lineWidth=3;
+    ctx.lineCap="round";
+    [-14,-2,10].forEach(function(off){
+      ctx.beginPath();
+      ctx.moveTo(off,-h/2+5);
+      ctx.lineTo(off+7,h/2-5);
+      ctx.stroke();
+    });
+    /* lettuce peeking out of one end */
+    ctx.fillStyle="#57b84c";
+    [-9,0,9].forEach(function(off){
+      ctx.beginPath();
+      ctx.arc(w/2-2,off,6.5,0,Math.PI*2);
+      ctx.fill();
+    });
+    /* filling at the open end */
+    ctx.fillStyle=it.golden?"#fff3c4":"#8a4b21";
+    ctx.beginPath();
+    ctx.ellipse(-w/2+5,0,6,11,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  function drawScene(){
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,"#2b160a");
+    bg.addColorStop(1,"#160b06");
+    ctx.fillStyle=bg;
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="rgba(255,179,0,.07)";
+    [[52,70,34],[312,52,26],[282,168,42],[66,238,30],[180,110,20]].forEach(function(c){
+      ctx.beginPath();
+      ctx.arc(c[0],c[1],c[2],0,Math.PI*2);
+      ctx.fill();
+    });
+    /* counter */
+    ctx.fillStyle="#3a1e0d";
+    ctx.fillRect(0,H-18,W,18);
+    ctx.fillStyle="rgba(255,179,0,.35)";
+    ctx.fillRect(0,H-18,W,2);
+    items.forEach(drawWrap);
+    /* the bread you catch with */
+    ctx.save();
+    ctx.translate(plateX,PLATE_Y);
+    ctx.fillStyle="rgba(0,0,0,.4)";
+    ctx.beginPath();
+    ctx.ellipse(0,14,PLATE_HALF,9,0,0,Math.PI*2);
+    ctx.fill();
+    var bread=ctx.createLinearGradient(0,-16,0,16);
+    bread.addColorStop(0,"#f7dcb0");
+    bread.addColorStop(1,"#dda963");
+    ctx.fillStyle=bread;
+    ctx.beginPath();
+    ctx.ellipse(0,0,PLATE_HALF,17,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle="#b97c38";
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.fillStyle="rgba(255,246,234,.55)";
+    ctx.beginPath();
+    ctx.ellipse(0,-3,PLATE_HALF-13,10,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    /* floating +points */
+    ctx.font="900 19px Tajawal, sans-serif";
+    ctx.textAlign="center";
+    texts.forEach(function(tx){
+      ctx.globalAlpha=Math.max(0,tx.life);
+      ctx.fillStyle=tx.golden?"#ffd34d":"#ffb300";
+      ctx.fillText(tx.text,tx.x,tx.y);
+    });
+    ctx.globalAlpha=1;
+  }
+  function spawn(){
+    var golden=Math.random()<0.12;
+    var calm=motionReduced();
+    var speed=(calm?118:165)+elapsed*(calm?4:9);
+    speed=Math.min(speed,calm?255:430);
+    items.push({
+      x:34+Math.random()*(W-68),
+      y:-26,
+      vy:speed*(0.85+Math.random()*0.4)*(golden?1.12:1),
+      vx:(Math.random()-0.5)*26,
+      rot:calm?0:(Math.random()-0.5)*0.7,
+      rotV:calm?0:(Math.random()-0.5)*1.6,
+      kind:Math.floor(Math.random()*3),
+      golden:golden,
+      points:golden?30:10
+    });
+  }
+  function gameOver(){
+    state="over";
+    saveBest();
+    paintTexts();
+    overlay.hidden=false;
+    startBtn.focus();
+  }
+  function update(dt){
+    elapsed+=dt;
+    spawnIn-=dt;
+    if(spawnIn<=0){
+      spawn();
+      var calm=motionReduced();
+      spawnIn=Math.max(calm?0.58:0.42,(calm?1.1:0.95)-elapsed*0.012);
+    }
+    var kept=[];
+    items.forEach(function(it){
+      it.y+=it.vy*dt;
+      it.x+=it.vx*dt;
+      if(it.x<28){ it.x=28; it.vx=Math.abs(it.vx); }
+      if(it.x>W-28){ it.x=W-28; it.vx=-Math.abs(it.vx); }
+      it.rot+=it.rotV*dt;
+      var caught=it.y+13>=PLATE_Y-8 && it.y<PLATE_Y+16 &&
+        Math.abs(it.x-plateX)<=PLATE_HALF+8;
+      if(caught){
+        score+=it.points;
+        if(!motionReduced()) texts.push({x:it.x,y:PLATE_Y-26,text:"+"+it.points,golden:it.golden,life:1});
+        playAddSound();
+        paintHud();
+        return;
+      }
+      if(it.y-26>H){
+        lives-=1;
+        paintHud();
+        if(VIBRATE_ON && navigator.vibrate){ try{ navigator.vibrate(35); }catch(e){} }
+        if(lives<=0) gameOver();
+        return;
+      }
+      kept.push(it);
+    });
+    items=kept;
+    texts=texts.filter(function(tx){
+      tx.y-=42*dt;
+      tx.life-=dt*1.4;
+      return tx.life>0;
+    });
+  }
+  function loop(ts){
+    if(state!=="playing") return;
+    if(lastTs===null) lastTs=ts;
+    var dt=Math.min(0.033,(ts-lastTs)/1000);
+    lastTs=ts;
+    update(dt);
+    drawScene();
+    if(state==="playing") rafId=requestAnimationFrame(loop);
+  }
+  function startGame(){
+    score=0;
+    lives=3;
+    items=[];
+    texts=[];
+    elapsed=0;
+    spawnIn=0.25;
+    plateX=W/2;
+    state="playing";
+    overlay.hidden=true;
+    paintHud();
+    lastTs=null;
+    cancelAnimationFrame(rafId);
+    rafId=requestAnimationFrame(loop);
+  }
+  function pauseGame(){
+    if(state!=="playing") return;
+    state="paused";
+    cancelAnimationFrame(rafId);
+    paintTexts();
+    overlay.hidden=false;
+  }
+  startBtn.addEventListener("click",function(){
+    if(state==="paused"){
+      state="playing";
+      overlay.hidden=true;
+      lastTs=null;
+      rafId=requestAnimationFrame(loop);
+    }else{
+      startGame();
+    }
+  });
+  function movePlate(clientX){
+    var rect=canvas.getBoundingClientRect();
+    if(!rect.width) return;
+    plateX=(clientX-rect.left)/rect.width*W;
+    plateX=Math.max(PLATE_HALF-8,Math.min(W-PLATE_HALF+8,plateX));
+    if(state!=="playing") drawScene();
+  }
+  canvas.addEventListener("pointermove",function(e){ movePlate(e.clientX); });
+  canvas.addEventListener("pointerdown",function(e){
+    movePlate(e.clientX);
+    if(canvas.setPointerCapture){ try{ canvas.setPointerCapture(e.pointerId); }catch(err){} }
+  });
+  document.addEventListener("keydown",function(e){
+    if(modal.hidden) return;
+    if(e.key==="Escape"){
+      e.stopPropagation();
+      closeGame();
+      return;
+    }
+    if(state!=="playing") return;
+    var step=30;
+    if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A"){
+      plateX=Math.max(PLATE_HALF-8,plateX-step);
+      e.preventDefault();
+    }else if(e.key==="ArrowRight"||e.key==="d"||e.key==="D"){
+      plateX=Math.min(W-PLATE_HALF+8,plateX+step);
+      e.preventDefault();
+    }
+  },true);
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden) pauseGame();
+  });
+  function openGame(){
+    returnFocus=document.getElementById("openSideMenu");
+    document.getElementById("closeSideMenu").click();
+    modal.hidden=false;
+    document.body.style.overflow="hidden";
+    fitCanvas();
+    if(state==="playing"||state==="paused") state="idle";
+    items=[];
+    texts=[];
+    score=0;
+    lives=3;
+    plateX=W/2;
+    paintTexts();
+    overlay.hidden=false;
+    drawScene();
+    startBtn.focus();
+  }
+  function closeGame(){
+    if(state==="playing"||state==="paused") saveBest();
+    state="idle";
+    cancelAnimationFrame(rafId);
+    modal.hidden=true;
+    document.body.style.overflow="";
+    if(returnFocus && returnFocus.focus) returnFocus.focus();
+  }
+  document.getElementById("sideGameBtn").addEventListener("click",openGame);
+  document.getElementById("gameClose").addEventListener("click",closeGame);
+  modal.addEventListener("click",function(e){ if(e.target===modal) closeGame(); });
+  fitCanvas();
+  paintTexts();
 })();
 
 renderMenu();
