@@ -1539,7 +1539,7 @@ var ITEM_EN={
 "باكيت بطاطس كبير":"Large Fries Packet","باكيت بطاطس شيدر":"Cheddar Fries Packet",
 "باكيت سمبوسة":"Samosa Packet","باكيت عيش":"Bread Packet","باكت شيدر شاورما":"Cheddar Shawarma Packet",
 "باكت شيدر إستربس":"Cheddar Strips Packet",
-"إضافة بطاطس أو تومية":"Extra Fries or Garlic Sauce","إضافة جبن أو بانيه أو كرسبي":"Extra Cheese, Pane or Crispy",
+"إضافة بطاطس أو تومية":"Extra Fries or Garlic Sauce","إضافة تومية":"Extra Garlic Sauce","إضافة جبن أو بانيه أو كرسبي":"Extra Cheese, Pane or Crispy",
 "إضافة إستربس أو شيش أو شاورما":"Extra Strips, Shish or Shawarma",
 "إضافة هوت دوج أو سجق أو برجر":"Extra Hot Dog, Sausage or Burger",
 "إضافة تركي أو مشروم":"Extra Turkey or Mushroom","إضافة كول سلو":"Extra Coleslaw",
@@ -1914,14 +1914,15 @@ var MENU = [
 ];
 
 
-/* إضافات السلة (زوّد على طلبك).
-   To change them later, edit this list only — name/variant must match the
-   menu above exactly so the cart and the WhatsApp message stay consistent. */
+/* إضافات السلة (زوّد على طلبك): تومية بس (من غير بطاطس)، كول سلو،
+   باكيت بطاطس صغير، باكيت بطاطس كبير.
+   To change them later, edit this list only — name is what lands in the
+   cart and the WhatsApp message, so keep it clear and exact. */
 var UPSELLS = [
-  {display:"بطاطس أو تومية", displayEn:"Fries or Garlic Sauce", name:"إضافة بطاطس أو تومية", variant:"", price:10},
+  {display:"تومية", displayEn:"Garlic Sauce", name:"إضافة تومية", variant:"", price:10},
   {display:"كول سلو", displayEn:"Coleslaw", name:"إضافة كول سلو", variant:"", price:25},
   {display:"باكيت بطاطس صغير", displayEn:"Small Fries Packet", name:"باكيت بطاطس صغير", variant:"", price:40},
-  {display:"باكت كومبو", displayEn:"Combo Packet", name:"باكت كومبو", variant:"", price:60, hint:"بطاطس + سمبوسة", hintEn:"Fries + Samosa"}
+  {display:"باكيت بطاطس كبير", displayEn:"Large Fries Packet", name:"باكيت بطاطس كبير", variant:"", price:50}
 ];
 
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
