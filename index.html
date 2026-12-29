@@ -1022,6 +1022,22 @@
   .menu-btn:hover{border-color:var(--orange)}
   .menu-btn:active{transform:scale(.97)}
   .menu-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
+  /* «اللعب» gaming button beside «عرض المنيو» in the header */
+  .game-btn{
+    display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 12px;
+    border:1.5px solid rgba(255,46,136,.65);border-radius:999px;
+    background:linear-gradient(135deg,rgba(255,46,136,.16),rgba(0,163,255,.16));
+    color:var(--ink);font-weight:900;font-size:.88rem;white-space:nowrap;
+    box-shadow:0 0 14px rgba(255,46,136,.22),0 0 18px rgba(0,163,255,.14);
+  }
+  .game-btn svg{width:21px;height:21px;flex:none}
+  .game-btn .pad-body{fill:rgba(255,46,136,.14);stroke:var(--pink);stroke-width:1.8;stroke-linejoin:round}
+  .game-btn .pad-dpad{stroke:var(--blue);stroke-width:2;stroke-linecap:round;fill:none}
+  .game-btn .pad-a{fill:var(--orange)}
+  .game-btn .pad-b{fill:var(--blue)}
+  .game-btn:hover{border-color:var(--pink)}
+  .game-btn:active{transform:scale(.97)}
+  .game-btn:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
   .menu-viewer{
     position:fixed;inset:0;z-index:105;display:flex;flex-direction:column;
     background:#080402;color:#fff6ea;
@@ -1100,8 +1116,12 @@
     .brand img{width:34px;height:34px}
     .brand .name{font-size:13.5px;letter-spacing:0}
     .top-actions{gap:5px}
-    .menu-btn{gap:4px;padding:6px 9px;font-size:13px}
-    .menu-btn svg{width:16px;height:16px}
+    .menu-btn{gap:4px;padding:6px 8px;font-size:12.5px}
+    .menu-btn svg{width:15px;height:15px}
+    .game-btn{gap:4px;padding:6px 8px;font-size:12.5px}
+    .game-btn svg{width:19px;height:19px}
+    /* logo + menu + play + call + cart share the row: wordmark steps aside */
+    .brand .name{display:none}
     .call-btn{padding:6px 8px}
     .cart-btn{gap:4px;padding:6px 8px}
     .mv-arrow{width:38px;height:38px}
@@ -1152,38 +1172,6 @@
   html[data-images="off"] .hero-in{grid-template-columns:minmax(0,640px)}
   html[data-images="off"] .item .photo-btn{display:none}
 
-  /* settings: hide an item from your own menu (eye button on the card,
-     bring it back from Settings → Hidden Items) */
-  .item-title-row{display:flex;align-items:flex-start;gap:8px}
-  .item-title-row h3{flex:1;min-width:0}
-  .hide-item-btn{
-    flex:none;width:34px;height:34px;margin-top:-4px;border-radius:50%;padding:0;
-    border:1px solid var(--line);background:var(--ghost-bg);color:var(--muted);
-    display:grid;place-items:center;
-  }
-  .hide-item-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  .hide-item-btn:hover{color:var(--error);border-color:var(--error)}
-  .hide-item-btn:active{transform:scale(.94)}
-  .hide-item-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
-  .hidden-list{display:grid;gap:7px}
-  .hidden-row{
-    display:flex;align-items:center;gap:9px;border:1px solid var(--line);
-    border-radius:12px;background:var(--bg);padding:7px 11px;
-  }
-  .hidden-row .nm{flex:1;min-width:0;font-weight:800;line-height:1.5}
-  .unhide-btn{
-    flex:none;min-height:40px;padding:7px 15px;border-radius:10px;
-    border:1.5px solid var(--orange);background:var(--icon-bg);
-    color:var(--ink);font-weight:900;font-size:.9rem;
-  }
-  .unhide-btn:active{transform:scale(.97)}
-  .unhide-btn:focus-visible,.show-all-btn:focus-visible,.reset-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
-  .show-all-btn{
-    width:100%;min-height:44px;border-radius:11px;border:1.5px solid var(--orange);
-    background:var(--icon-bg);color:var(--ink);font-weight:900;font-size:.92rem;
-  }
-  .show-all-btn:active{transform:scale(.98)}
-  .hidden-empty{color:var(--muted);font-weight:700;font-size:.86rem;line-height:1.65;margin:0}
   .seg-opt .swatch{
     width:17px;height:17px;border-radius:50%;flex:none;
     border:2px solid rgba(255,255,255,.4);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);
@@ -1210,8 +1198,6 @@
   html[data-buttons="big"] .qty{gap:6px;padding:5px}
   html[data-buttons="big"] .qty button{width:46px;height:46px;font-size:1.35rem}
   html[data-buttons="big"] .qty .n{min-width:32px;font-size:1.08rem}
-  html[data-buttons="big"] .hide-item-btn{width:42px;height:42px}
-  html[data-buttons="big"] .unhide-btn{min-height:48px}
 
   /* settings: menu photo size on the cards (small = as before) */
   html[data-photo-size="large"] .item img.thumb{width:108px;height:108px;border-radius:14px}
@@ -1313,6 +1299,10 @@
       <button class="menu-btn" id="openMenuViewer" type="button" aria-label="اعرض صور المنيو" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         <span>عرض المنيو</span>
+      </button>
+      <button class="game-btn" id="openGameBtn" type="button" aria-label="العب امسك الشاورما" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pad-body" d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.8l.9 4A3 3 0 0 0 5.9 17c.8 0 1.5-.4 2-1l1.2-1.5h5.8L16.1 16c.5.6 1.2 1 2 1a3 3 0 0 0 2.9-2.2l.9-4A4.7 4.7 0 0 0 17.3 5z"/><path class="pad-dpad" d="M6 9.2h3.6M7.8 7.4v3.6"/><circle class="pad-a" cx="15.4" cy="8.6" r="1.25"/><circle class="pad-b" cx="18.2" cy="11.4" r="1.25"/></svg>
+        <span>اللعب</span>
       </button>
       <a class="call-btn" href="tel:+201013064019" aria-label="اتصل بالمطعم">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -1726,13 +1716,8 @@
           <button type="button" class="switch" id="waFloatSwitch" role="switch" aria-checked="true" aria-label="إظهار زر واتساب"><i></i></button>
         </div>
         <div class="set-group">
-          <p class="set-label">الأصناف المخفية</p>
-          <p class="set-hint">دوس على علامة العين على كارت أي صنف عشان تخفيه من المنيو عندك.</p>
-          <div class="hidden-list" id="hiddenList"></div>
-        </div>
-        <div class="set-group">
           <p class="set-label">إعادة ضبط الإعدادات</p>
-          <p class="set-hint">يرجع كل الإعدادات زي ما كانت، ويظهر الأصناف المخفية.</p>
+          <p class="set-hint">يرجع كل الإعدادات زي ما كانت.</p>
           <button type="button" class="reset-btn" id="resetSettingsBtn">إعادة ضبط الإعدادات</button>
         </div>
       </section>
@@ -1984,10 +1969,9 @@ function motionReduced(){
 
 /* more settings, all remembered on this device: large add/quantity
    buttons, site accent colour, menu sort by price, menu photo size,
-   bottom order bar + floating WhatsApp button on/off, and the items
-   the customer hid from their own menu */
+   bottom order bar + floating WhatsApp button on/off */
 var BIG_BUTTONS=false, ACCENT="orange", SORT_MODE="default", PHOTO_SIZE="small";
-var SHOW_CART_BAR=true, SHOW_WA_FLOAT=true, HIDDEN_ITEMS=[];
+var SHOW_CART_BAR=true, SHOW_WA_FLOAT=true;
 try{
   BIG_BUTTONS=localStorage.getItem("welldone-big-buttons")==="1";
   var savedAccent=localStorage.getItem("welldone-accent");
@@ -1997,13 +1981,8 @@ try{
   if(localStorage.getItem("welldone-photo-size")==="large") PHOTO_SIZE="large";
   SHOW_CART_BAR=localStorage.getItem("welldone-cart-bar")!=="0";
   SHOW_WA_FLOAT=localStorage.getItem("welldone-wa-float")!=="0";
-  var savedHidden=JSON.parse(localStorage.getItem("welldone-hidden-items")||"[]");
-  if(Array.isArray(savedHidden)) HIDDEN_ITEMS=savedHidden.filter(function(n){return typeof n==="string";});
+  localStorage.removeItem("welldone-hidden-items"); /* old saved data cleanup */
 }catch(e){}
-function isHiddenItem(name){ return HIDDEN_ITEMS.indexOf(name)!==-1; }
-function saveHiddenItems(){
-  try{ localStorage.setItem("welldone-hidden-items",JSON.stringify(HIDDEN_ITEMS)); }catch(e){}
-}
 function itemPrice(it){ return it.prices ? it.prices[0] : it.price; }
 function vibrateOnAdd(){
   if(VIBRATE_ON && navigator.vibrate){ try{ navigator.vibrate(15); }catch(e){} }
@@ -2166,11 +2145,9 @@ var STR_EN={
 "أزرار كبيرة":"Large Buttons","تكبّر أزرار الإضافة والكمية":"Makes the add and quantity buttons bigger",
 "إظهار شريط الطلب":"Show Order Bar","السلة والمجموع وزر «اطلب» تحت الشاشة":"Cart, total and the “Order” button at the bottom of the screen",
 "إظهار زر واتساب":"Show WhatsApp Button","الزر العائم للاستفسار السريع":"The floating button for quick questions",
-"الأصناف المخفية":"Hidden Items",
-"دوس على علامة العين على كارت أي صنف عشان تخفيه من المنيو عندك.":"Tap the eye icon on any item card to hide it from your menu.",
 "إعادة ضبط الإعدادات":"Reset Settings",
-"يرجع كل الإعدادات زي ما كانت، ويظهر الأصناف المخفية.":"Puts every setting back to how it was, and shows hidden items again.",
-"العب":"Play","امسك الشاورما":"Catch the Shawarma",
+"يرجع كل الإعدادات زي ما كانت.":"Puts every setting back to how it was.",
+"العب":"Play","اللعب":"Play","امسك الشاورما":"Catch the Shawarma","العب امسك الشاورما":"Play Catch the Shawarma",
 "سلتك فاضية":"Your cart is empty","طلباتي السابقة":"My Previous Orders","اطلب تاني بضغطة":"Reorder in one tap",
 "آخر طلبات بعتّها من الموقع، محفوظة على جهازك بس. دوس «اطلب تاني» وهنرجّعها لك في السلة.":
 "Your latest orders from the site, saved on your device only. Tap “Reorder” and we will put them back in your cart.",
@@ -2269,7 +2246,7 @@ var DYNAMIC_IDS={menuSections:1,catNav:1,sideCats:1,cartLines:1,cartUpsells:1,ca
   thanksText:1,toast:1,albumLive:1,drawerCount:1,cartBarLabel:1,cartBarTotal:1,
   checkoutTitle:1,pickupNote:1,usualWrap:1,scheduleLabel:1,menuViewer:1,
   cartReminder:1,closingSoon:1,addrSlots:1,searchSuggest:1,cartBarCta:1,
-  hiddenList:1,resetSettingsBtn:1,gameModal:1};
+  resetSettingsBtn:1,gameModal:1};
 function inDynamic(node){
   var el=node.nodeType===1?node:node.parentElement;
   while(el){
@@ -2522,13 +2499,11 @@ var PLUS_SVG='<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-lin
 
 /* ---------- render category nav + menu (re-run on language switch) ---------- */
 var selectedVariants={}; /* item name -> variant index, kept across re-renders */
-var EYE_OFF_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.9 9.9a3 3 0 1 0 4.2 4.2"/><path d="M10.7 5.1A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.7 2.7"/><path d="M6.6 6.6A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="m2 2 20 20"/></svg>';
 function renderMenu(){
-  /* hidden items leave the menu entirely; a section whose items are all
-     hidden leaves the nav too. Sorting is inside each section, by the
-     first (cheapest) size price, stable for equal prices. */
+  /* sorting is inside each section, by the first (cheapest) size
+     price, stable for equal prices. */
   var visibleCats=MENU.map(function(cat){
-    var items=cat.items.filter(function(it){ return !isHiddenItem(it.name); });
+    var items=cat.items.slice();
     if(SORT_MODE!=="default"){
       items=items.map(function(it,i){ return {it:it,i:i}; })
         .sort(function(a,b){
@@ -2553,14 +2528,6 @@ function renderMenu(){
     return '<a class="side-cat" href="#cat-'+cat.id+'" data-side-cat="'+cat.id+'">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[cat.icon]+'</svg><span>'+esc(catTitle(cat))+'</span></a>';
   }).join("");
-
-  if(!visibleCats.length){
-    document.getElementById("menuSections").innerHTML =
-      '<p class="no-results show">'+t("كل الأصناف مخفية عندك. تقدر ترجّعها من الإعدادات ← الأصناف المخفية.",
-        "Every item is hidden on your device. Bring them back from Settings → Hidden Items.")+'</p>';
-    refreshSearchCache();
-    return;
-  }
 
   document.getElementById("menuSections").innerHTML = visibleCats.map(function(x){
     var cat=x.cat;
@@ -2587,10 +2554,7 @@ function renderMenu(){
       }
       var searchText=(cat.title+" "+(CAT_EN[cat.id]?CAT_EN[cat.id].title:"")+" "+it.name+" "+(ITEM_EN[it.name]||"")+" "+(it.desc||"")+" "+(it.desc?(DESC_EN[it.desc]||""):"")).toLowerCase();
       return '<article class="item" data-name="'+esc(it.name)+'" data-search="'+esc(searchText)+'">' +
-        thumb + '<div class="item-main"><div class="item-title-row"><h3>'+esc(dName)+'</h3>' +
-        '<button type="button" class="hide-item-btn" data-hide-item="'+esc(it.name)+'" ' +
-        'aria-label="'+esc(t("اخفي "+it.name+" من المنيو عندي","Hide "+dName+" from my menu"))+'" ' +
-        'title="'+esc(t("اخفي الصنف ده من المنيو عندي","Hide this item from my menu"))+'">'+EYE_OFF_SVG+'</button></div>' +
+        thumb + '<div class="item-main"><h3>'+esc(dName)+'</h3>' +
         desc+mealSidesHtml(it.name)+
         '<div class="item-foot">'+foot+'</div></div></article>';
     }).join("");
@@ -2822,7 +2786,7 @@ function renderCart(){
       'aria-label="'+esc(t("ملحوظة على ","Note for ")+dispName(l.name))+'" /></div>' +
       '</div><div class="lt">'+money(l.qty*l.price)+'</div></div>';
   }).join("");
-  var visibleUpsells=UPSELLS.filter(function(u){ return !isHiddenItem(u.name); });
+  var visibleUpsells=UPSELLS;
   upsellsEl.innerHTML=!visibleUpsells.length ? "" :
     '<div class="upsell"><h3>'+t("زوّد على طلبك","Add to Your Order")+'</h3>' +
     '<p class="lead">'+t("حاجة صغيرة على جنب تكمّل الوجبة؟ دوس «ضيف» وهتتضاف لطلبك على طول.","A little something on the side to complete your meal? Tap “Add” and it joins your order right away.")+'</p>' +
@@ -2851,17 +2815,6 @@ function renderCart(){
 
 /* ---------- interactions ---------- */
 document.addEventListener("click", function(e){
-  var hideBtn=e.target.closest("[data-hide-item]");
-  if (hideBtn){
-    var hideName=hideBtn.dataset.hideItem;
-    if(!isHiddenItem(hideName)) HIDDEN_ITEMS.push(hideName);
-    saveHiddenItems();
-    renderMenu();
-    paintHiddenList();
-    toast(t("اتخفى: ","Hidden: ")+dispName(hideName)+
-      t(" — تقدر ترجّعه من الإعدادات"," — bring it back anytime from Settings"));
-    return;
-  }
   var vb=e.target.closest("[data-variant-btn]");
   if (vb){
     var group=vb.parentElement;
@@ -3171,7 +3124,6 @@ function suggestionMatches(q){
   var starts=[],contains=[],byCat=[];
   MENU.forEach(function(cat){
     cat.items.forEach(function(it){
-      if(isHiddenItem(it.name)) return;
       var ar=normSearch(it.name), en=(ITEM_EN[it.name]||"").toLowerCase();
       var entry={cat:cat,it:it};
       if(ar.indexOf(nq)===0 || en.indexOf(nq)===0) starts.push(entry);
@@ -3902,48 +3854,11 @@ function paintSettings(){
     b.classList.toggle("sel",sel);
     b.setAttribute("aria-pressed",sel?"true":"false");
   });
-  paintHiddenList();
   paintResetBtn();
   paintFulfillment();
   refreshTheme();
 }
 
-/* hidden items list inside Settings — bring one back, or all of them */
-function paintHiddenList(){
-  var wrap=document.getElementById("hiddenList");
-  if(!wrap) return;
-  if(!HIDDEN_ITEMS.length){
-    wrap.innerHTML='<p class="hidden-empty">'+
-      t("مفيش أصناف مخفية دلوقتي.","No hidden items right now.")+'</p>';
-    return;
-  }
-  wrap.innerHTML=HIDDEN_ITEMS.map(function(name){
-    return '<div class="hidden-row"><span class="nm">'+esc(dispName(name))+'</span>' +
-      '<button type="button" class="unhide-btn" data-unhide="'+esc(name)+'">'+
-      t("إظهار","Show")+'</button></div>';
-  }).join("") + (HIDDEN_ITEMS.length>1
-    ? '<button type="button" class="show-all-btn" data-unhide-all>'+
-      t("إظهار الكل","Show All")+'</button>'
-    : "");
-}
-document.getElementById("hiddenList").addEventListener("click",function(e){
-  var all=e.target.closest("[data-unhide-all]");
-  var one=e.target.closest("[data-unhide]");
-  if(all){
-    HIDDEN_ITEMS=[];
-    saveHiddenItems();
-    renderMenu();
-    paintHiddenList();
-    toast(t("كل الأصناف المخفية ظهرت تاني ✓","All hidden items are back ✓"));
-  }else if(one){
-    var name=one.dataset.unhide;
-    HIDDEN_ITEMS=HIDDEN_ITEMS.filter(function(n){ return n!==name; });
-    saveHiddenItems();
-    renderMenu();
-    paintHiddenList();
-    toast(t("ظهر تاني: ","Back on the menu: ")+dispName(name));
-  }
-});
 document.getElementById("autoThemeSwitch").addEventListener("click",function(){
   AUTO_THEME=!AUTO_THEME;
   try{ localStorage.setItem("welldone-theme-auto",AUTO_THEME?"1":"0"); }catch(e){}
@@ -4091,7 +4006,7 @@ document.getElementById("resetSettingsBtn").addEventListener("click",function(){
    "welldone-fulfillment","welldone-sound","welldone-reduce-motion",
    "welldone-vibrate","welldone-images","welldone-big-buttons",
    "welldone-accent","welldone-sort","welldone-photo-size",
-   "welldone-cart-bar","welldone-wa-float","welldone-hidden-items"]
+   "welldone-cart-bar","welldone-wa-float"]
    .forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
   AUTO_THEME=false;
   FULFILLMENT="delivery";
@@ -4105,7 +4020,6 @@ document.getElementById("resetSettingsBtn").addEventListener("click",function(){
   PHOTO_SIZE="small";
   SHOW_CART_BAR=true;
   SHOW_WA_FLOAT=true;
-  HIDDEN_ITEMS=[];
   var d=document.documentElement;
   ["data-font","data-motion","data-images","data-buttons","data-accent",
    "data-photo-size","data-cartbar","data-wafloat"]
@@ -4520,6 +4434,12 @@ document.addEventListener("visibilitychange",function(){
   var plateX=W/2, rafId=null, lastTs=null, returnFocus=null;
   var best=0;
   try{ best=parseInt(localStorage.getItem("welldone-game-best"),10)||0; }catch(e){}
+  /* clean up any registration/board data saved by the short-lived
+     competition version — the game is plain fun again */
+  try{
+    localStorage.removeItem("welldone-game-profile");
+    localStorage.removeItem("welldone-game-board");
+  }catch(e){}
 
   function saveBest(){
     if(score>best){
@@ -4822,8 +4742,8 @@ document.addEventListener("visibilitychange",function(){
   document.addEventListener("visibilitychange",function(){
     if(document.hidden) pauseGame();
   });
-  function openGame(){
-    returnFocus=document.getElementById("openSideMenu");
+  function openGame(opener){
+    returnFocus=opener || document.getElementById("openGameBtn");
     document.getElementById("closeSideMenu").click();
     modal.hidden=false;
     document.body.style.overflow="hidden";
@@ -4847,7 +4767,12 @@ document.addEventListener("visibilitychange",function(){
     document.body.style.overflow="";
     if(returnFocus && returnFocus.focus) returnFocus.focus();
   }
-  document.getElementById("sideGameBtn").addEventListener("click",openGame);
+  document.getElementById("sideGameBtn").addEventListener("click",function(){
+    openGame(document.getElementById("openSideMenu"));
+  });
+  document.getElementById("openGameBtn").addEventListener("click",function(){
+    openGame(document.getElementById("openGameBtn"));
+  });
   document.getElementById("gameClose").addEventListener("click",closeGame);
   modal.addEventListener("click",function(e){ if(e.target===modal) closeGame(); });
   fitCanvas();
