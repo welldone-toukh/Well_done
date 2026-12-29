@@ -327,19 +327,19 @@
   }
   .btn-ghost .num{direction:ltr;unicode-bidi:embed}
   /* «ثبّت التطبيق» sits with «اطلب دلوقتي», «اتصل بينا» and «عرض المنيو»
-     at the same size, in the blue accent; hidden once the site runs as
-     the installed app */
+     at the same size, in the same colours as «عرض المنيو»; hidden once
+     the site runs as the installed app */
   .btn-install{
     display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:10px 17px;border-radius:12px;
-    border:1px solid rgba(0,163,255,.65);
-    background:linear-gradient(135deg,rgba(0,163,255,.16),rgba(0,163,255,.06));
+    border:1px solid rgba(var(--accent-rgb),.65);
+    background:linear-gradient(135deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.06));
     color:var(--ink);font-weight:800;font-size:.95rem;white-space:nowrap;
-    box-shadow:0 0 14px rgba(0,163,255,.18);
+    box-shadow:0 0 14px rgba(var(--accent-rgb),.18);
   }
-  .btn-install svg{width:18px;height:18px;flex:none;stroke:var(--blue);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-  .btn-install:hover{border-color:var(--blue)}
+  .btn-install svg{width:18px;height:18px;flex:none;stroke:var(--orange-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .btn-install:hover{border-color:var(--orange)}
   .btn-install:active{transform:scale(.97)}
-  .btn-install:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .btn-install:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
   .btn-install[hidden]{display:none}
   html[data-app="installed"] .btn-install{display:none}
   .hero-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;color:var(--muted);font-weight:700;font-size:.88rem}
