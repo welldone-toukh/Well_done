@@ -312,6 +312,9 @@
   h1 .hl{color:var(--orange);text-shadow:0 0 18px rgba(var(--accent-rgb),.55),0 0 34px rgba(255,46,136,.28)}
   .hero p.lead{color:var(--muted);font-size:1rem;line-height:1.75;margin:0 0 16px;max-width:34em}
   .hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+  /* the four hero buttons grow to fill their row, so on phones they sit
+     as two clean rows: order + call, then menu + install */
+  .hero-cta>*{flex:1 1 auto;justify-content:center}
   .btn-primary{
     display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:10px 20px;border-radius:12px;border:0;
     background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);
@@ -323,8 +326,9 @@
     font-weight:800;font-size:.95rem;text-decoration:none;
   }
   .btn-ghost .num{direction:ltr;unicode-bidi:embed}
-  /* «ثبّت التطبيق» sits with «اطلب دلوقتي» and «اتصل بينا» at the same
-     size, in the blue accent; hidden once the site runs as the installed app */
+  /* «ثبّت التطبيق» sits with «اطلب دلوقتي», «اتصل بينا» and «عرض المنيو»
+     at the same size, in the blue accent; hidden once the site runs as
+     the installed app */
   .btn-install{
     display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:10px 17px;border-radius:12px;
     border:1px solid rgba(0,163,255,.65);
@@ -1268,17 +1272,19 @@
     .cart-btn{padding:7px 10px}
     .cart-label{display:none}
   }
-  /* ---------- «عرض المنيو» button + printed-menu viewer ---------- */
+  /* ---------- «عرض المنيو» hero button + printed-menu viewer ---------- */
   .menu-btn{
-    display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:7px 12px;
-    border:1.5px solid rgba(var(--accent-rgb),.65);border-radius:999px;background:var(--icon-bg);
-    color:var(--ink);font-weight:900;font-size:.88rem;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:10px 17px;
+    border:1px solid rgba(var(--accent-rgb),.65);border-radius:12px;
+    background:linear-gradient(135deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.06));
+    color:var(--ink);font-weight:800;font-size:.95rem;white-space:nowrap;
+    box-shadow:0 0 14px rgba(var(--accent-rgb),.18);
   }
   .menu-btn svg{width:18px;height:18px;flex:none;stroke:var(--orange-2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .menu-btn:hover{border-color:var(--orange)}
   .menu-btn:active{transform:scale(.97)}
   .menu-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
-  /* gaming-pad icon button (no label) beside «عرض المنيو» in the header */
+  /* gaming-pad icon button (no label) in the header */
   .game-btn{
     display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;padding:0;flex:none;
     border:1.5px solid rgba(255,46,136,.65);border-radius:999px;
@@ -1394,22 +1400,13 @@
     .brand img{width:34px;height:34px}
     .brand .name{font-size:13.5px;letter-spacing:0}
     .top-actions{gap:4px}
-    .menu-btn{gap:4px;padding:6px 7px;font-size:12.5px}
-    .menu-btn svg{width:15px;height:15px}
     .game-btn{width:38px;height:38px;min-height:38px}
     .game-btn svg{width:19px;height:19px}
-    /* logo + menu + play icon + cart share the row: wordmark steps aside */
-    .brand .name{display:none}
     .cart-btn{gap:4px;padding:6px 7px}
     .mv-arrow{width:38px;height:38px}
     .mv-prev{inset-inline-start:6px}
     .mv-next{inset-inline-end:6px}
     .mv-stage{padding-inline:8px}
-  }
-  @media (max-width:400px){
-    /* keep the full «عرض المنيو» label beside the logo, play icon and cart:
-       the WELL DONE wordmark steps aside, the logo itself stays */
-    .brand .name{display:none}
   }
   @media (max-width:359px){
     .top-in{gap:4px}
@@ -1776,10 +1773,6 @@
       </span>
     </a>
     <div class="top-actions">
-      <button class="menu-btn" id="openMenuViewer" type="button" aria-label="اعرض صور المنيو" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        <span>عرض المنيو</span>
-      </button>
       <button class="game-btn" id="openGameBtn" type="button" aria-label="افتح قسم الألعاب" title="اللعب" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pad-body" d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.8l.9 4A3 3 0 0 0 5.9 17c.8 0 1.5-.4 2-1l1.2-1.5h5.8L16.1 16c.5.6 1.2 1 2 1a3 3 0 0 0 2.9-2.2l.9-4A4.7 4.7 0 0 0 17.3 5z"/><path class="pad-dpad" d="M6 9.2h3.6M7.8 7.4v3.6"/><circle class="pad-a" cx="15.4" cy="8.6" r="1.25"/><circle class="pad-b" cx="18.2" cy="11.4" r="1.25"/></svg>
       </button>
@@ -1806,6 +1799,10 @@
         <div class="hero-cta">
           <a class="btn-primary" href="#menu">اطلب دلوقتي</a>
           <a class="btn-ghost" href="tel:+201013064019">اتصل بينا <span class="num">01013064019</span></a>
+          <button class="menu-btn" id="openMenuViewer" type="button" aria-label="اعرض صور المنيو" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>عرض المنيو</span>
+          </button>
           <button class="btn-install js-install-btn" id="heroInstallBtn" type="button" aria-label="ثبّت الموقع كتطبيق على جهازك" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 10 4.5 4.5L16.5 10"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
             <span>ثبّت التطبيق</span>
@@ -3601,7 +3598,7 @@ lightbox.addEventListener("click",function(e){
   if(e.target!==lightboxImg) closeLightbox();
 });
 
-/* ---------- printed-menu viewer («عرض المنيو» in the header) ----------
+/* ---------- printed-menu viewer («عرض المنيو» in the hero) ----------
    Page 1 is the one with the QR code and logo, page 2 follows it.
    Photos download only on first open, never with the page itself. */
 var MENU_PAGES=[
