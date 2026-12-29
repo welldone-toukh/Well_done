@@ -26,6 +26,7 @@
   var accent=localStorage.getItem("welldone-accent");
   if(accent==="red"||accent==="green"||accent==="black"||accent==="gray"||accent==="blue")d.setAttribute("data-accent",accent);
   if(localStorage.getItem("welldone-photo-size")==="large")d.setAttribute("data-photo-size","large");
+  if(localStorage.getItem("welldone-daily-verse")==="0")d.setAttribute("data-verse","off");
   if(localStorage.getItem("welldone-cart-bar")==="0")d.setAttribute("data-cartbar","off");
   if(localStorage.getItem("welldone-wa-float")==="0")d.setAttribute("data-wafloat","off");
   if(localStorage.getItem("welldone-theme-auto")==="1"){
@@ -38,7 +39,7 @@
 }catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Changa:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Changa:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
 <style>
   :root{
     --bg:#160b06;
@@ -465,6 +466,34 @@
   .album-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .neon-line{height:3px;background:linear-gradient(90deg,var(--blue),var(--pink),var(--orange));opacity:.9;box-shadow:var(--neon-line-glow)}
 
+  /* ---------- daily verse / hadith strip (under the album) ---------- */
+  .daily-verse{
+    display:flex;gap:12px;align-items:flex-start;margin:16px 0 2px;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:13px 16px;box-shadow:var(--card-shadow);
+  }
+  html[data-verse="off"] .daily-verse{display:none}
+  .daily-verse .dv-ic{
+    flex:none;width:38px;height:38px;border-radius:12px;background:var(--icon-bg);
+    display:grid;place-items:center;
+  }
+  .daily-verse .dv-ic svg{width:21px;height:21px;fill:var(--orange-2)}
+  .daily-verse .dv-body{flex:1;min-width:0}
+  .daily-verse .dv-label{
+    display:block;color:var(--orange-2);font-weight:900;font-size:.78rem;
+    letter-spacing:.02em;margin-bottom:3px;
+  }
+  .daily-verse .dv-text{
+    font-family:"Amiri",serif;font-size:1.32rem;line-height:1.95;margin:0;color:var(--ink);
+  }
+  .daily-verse .dv-meaning{color:var(--muted);font-weight:600;line-height:1.7;margin:4px 0 0;font-size:.92rem}
+  .daily-verse .dv-source{color:var(--faint);font-weight:800;font-size:.82rem;margin:5px 0 0}
+  @media (max-width:560px){
+    .daily-verse{padding:11px 13px;gap:10px}
+    .daily-verse .dv-text{font-size:1.18rem;line-height:1.9}
+    .daily-verse .dv-ic{width:34px;height:34px}
+  }
+
   .price{color:var(--orange-2);font-weight:900;font-size:1.03rem;white-space:nowrap;text-shadow:var(--neon-price)}
   .price small{font-size:.74rem;color:var(--muted);font-weight:700}
 
@@ -681,6 +710,11 @@
   .foot-brand{display:flex;gap:10px;align-items:flex-start}
   .foot-brand img{width:52px;height:52px;object-fit:cover;border-radius:13px;border:1px solid var(--line);box-shadow:var(--neon-logo)}
   .foot-bottom{border-top:1px solid var(--line);padding:11px 0 calc(11px + var(--bottom-safe));color:var(--faint);font-weight:700;font-size:.84rem;text-align:center}
+  .foot-dua{border-top:1px solid var(--line);padding:16px 0 14px;text-align:center}
+  .foot-dua .fd-label{display:block;color:var(--orange-2);font-weight:900;font-size:.8rem;margin-bottom:4px}
+  .foot-dua .fd-text{font-family:"Amiri",serif;font-size:1.3rem;line-height:1.95;margin:0;color:var(--ink)}
+  .foot-dua .fd-meaning{color:var(--muted);font-weight:600;line-height:1.7;margin:4px auto 0;font-size:.9rem;max-width:34em}
+  .foot-dua .fd-source{color:var(--faint);font-weight:800;font-size:.8rem;margin:5px 0 0}
 
   /* ---------- sticky quick-order bar: cart + total + «اطلب», always in reach ---------- */
   .cart-bar{
@@ -860,6 +894,83 @@
   .toast.show{opacity:1;transform:translate(50%,0)}
   body.has-cart-bar .toast{bottom:calc(140px + var(--bottom-safe))}
 
+  /* ---------- dua card after sending an order ---------- */
+  .dua-card{
+    position:fixed;inset-inline:12px;bottom:calc(14px + var(--bottom-safe));z-index:95;
+    max-width:520px;margin-inline:auto;background:var(--panel);
+    border:1px solid var(--line);border-radius:18px;padding:16px 18px 14px;
+    box-shadow:0 24px 50px rgba(0,0,0,.5);text-align:center;
+    opacity:0;transform:translateY(16px);pointer-events:none;
+    transition:opacity .3s ease,transform .3s ease;
+  }
+  .dua-card.show{opacity:1;transform:translateY(0);pointer-events:auto}
+  .dua-card .dc-label{display:block;color:var(--orange-2);font-weight:900;font-size:.8rem;margin-bottom:4px}
+  .dua-card .dc-text{font-family:"Amiri",serif;font-size:1.34rem;line-height:1.95;margin:0;color:var(--ink)}
+  .dua-card .dc-meaning{color:var(--muted);font-weight:600;line-height:1.7;margin:4px 0 0;font-size:.9rem}
+  .dua-card .dc-source{color:var(--faint);font-weight:800;font-size:.8rem;margin:5px 0 0}
+  .dua-card .dc-close{
+    margin-top:11px;min-height:42px;padding:8px 26px;border-radius:999px;border:0;
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));
+    color:var(--accent-ink);font-weight:900;font-size:.94rem;
+  }
+  .dua-card .dc-close:active{transform:scale(.97)}
+  .dua-card .dc-close:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
+  html[data-motion="reduce"] .dua-card{transition:none}
+
+  /* ---------- Qur'an listening (Minshawi, mujawwad) + mini player ---------- */
+  .quran-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .quran-chip{
+    min-height:38px;padding:6px 13px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--bg);color:var(--ink);font-weight:800;font-size:.86rem;
+  }
+  .quran-chip.sel{border-color:var(--orange);background:var(--icon-bg);box-shadow:inset 0 0 0 1px var(--orange)}
+  .quran-chip:focus-visible,.quran-play:focus-visible,.mp-btn:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
+  .quran-select{
+    width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);
+    background:var(--bg);color:var(--ink);font-weight:800;font-size:.95rem;
+    padding:8px 12px;margin:0 0 10px;font-family:inherit;
+  }
+  .quran-controls{display:flex;align-items:center;gap:10px}
+  .quran-play{
+    flex:none;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);
+    box-shadow:0 8px 20px rgba(var(--accent-rgb),.3);
+  }
+  .quran-play:active{transform:scale(.96)}
+  .quran-play svg{width:24px;height:24px;fill:currentColor}
+  .quran-progress{flex:1;min-width:0}
+  .quran-progress input[type="range"]{width:100%;accent-color:var(--orange);height:28px;margin:0}
+  .quran-times{
+    display:flex;justify-content:space-between;color:var(--muted);
+    font-weight:800;font-size:.78rem;direction:ltr;
+  }
+  .quran-now{font-weight:900;margin:10px 0 0;line-height:1.6}
+  .quran-now small{display:block;color:var(--muted);font-weight:700;font-size:.82rem}
+  .mini-player{
+    position:fixed;inset-inline:12px;bottom:calc(14px + var(--bottom-safe));z-index:94;
+    max-width:520px;margin-inline:auto;display:flex;align-items:center;gap:10px;
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:9px 12px;box-shadow:0 20px 44px rgba(0,0,0,.5);
+  }
+  .mini-player[hidden]{display:none}
+  body.has-cart-bar .mini-player{bottom:calc(82px + var(--bottom-safe))}
+  .mini-player .mp-ic{
+    flex:none;width:36px;height:36px;border-radius:11px;background:var(--icon-bg);
+    display:grid;place-items:center;
+  }
+  .mini-player .mp-ic svg{width:19px;height:19px;fill:none;stroke:var(--orange-2);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .mini-player .mp-txt{flex:1;min-width:0;line-height:1.45}
+  .mini-player .mp-txt b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini-player .mp-txt small{display:block;color:var(--muted);font-weight:700;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mp-btn{
+    flex:none;width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:var(--accent-ink);
+    font-weight:900;font-size:.95rem;
+  }
+  .mp-btn svg{width:20px;height:20px;fill:currentColor}
+  .mp-btn.mp-stop{background:var(--panel-2);color:var(--muted);border:1px solid var(--line)}
+  .mp-btn:active{transform:scale(.95)}
+
 
   /* ---------- hamburger + side menu ---------- */
   .hamburger{
@@ -898,6 +1009,26 @@
   .side-panel[hidden]{display:none}
   .side-panel h3{font-family:"Changa",sans-serif;font-size:1.08rem;margin:0 0 5px}
   .side-panel .panel-lead{color:var(--muted);font-weight:700;line-height:1.7;margin:0 0 11px;font-size:.89rem}
+  .prayer-next{
+    border:1px solid rgba(var(--accent2-rgb),.45);background:var(--icon-bg);
+    border-radius:12px;padding:10px 12px;margin:0 0 10px;
+    font-weight:900;line-height:1.7;font-size:.93rem;
+  }
+  .prayer-next b{color:var(--orange-2)}
+  .prayer-list{display:grid;gap:6px;margin:0 0 4px}
+  .prayer-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    border:1px solid var(--line);border-radius:11px;background:var(--bg);
+    padding:8px 12px;font-weight:800;font-size:.93rem;
+  }
+  .prayer-row .pt{font-weight:900;white-space:nowrap}
+  .prayer-row.is-next{border-color:var(--orange);background:var(--icon-bg);box-shadow:inset 0 0 0 1px var(--orange)}
+  .prayer-row.is-next .pt{color:var(--orange-2)}
+  .prayer-row .next-tag{
+    color:var(--accent-ink);background:linear-gradient(135deg,var(--grad-a),var(--grad-b));
+    border-radius:999px;padding:1px 9px;font-size:.72rem;font-weight:900;margin-inline-start:7px;
+    vertical-align:2px;
+  }
   .side-cats{display:grid;grid-template-columns:1fr 1fr;gap:7px}
   .side-cat{
     display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 10px;
@@ -1719,6 +1850,13 @@
     <div class="neon-line"></div>
   </section>
 
+  <div class="wrap">
+    <section class="daily-verse" id="dailyVerse" aria-label="آية من القرآن الكريم">
+      <span class="dv-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg></span>
+      <div class="dv-body" id="dailyVerseBody"></div>
+    </section>
+  </div>
+
   <div class="menu-tools" id="menu">
     <div class="wrap menu-tools-in">
       <div class="search">
@@ -1764,6 +1902,7 @@
       <p>رسوم التوصيل بيأكدها المطعم عند تأكيد الطلب.</p>
     </div>
   </div>
+  <div class="wrap foot-dua" id="footDua"></div>
   <div class="foot-bottom">Well Done — اطلب أونلاين وابعت طلبك على واتساب</div>
 </footer>
 
@@ -1950,6 +2089,10 @@
           <span class="txt"><b>إظهار الصور</b><small>اقفلها لو النت ضعيف، المنيو يفتح أسرع من غير صور</small></span>
           <button type="button" class="switch" id="imagesSwitch" role="switch" aria-checked="true" aria-label="إظهار الصور"><i></i></button>
         </div>
+        <div class="switch-row">
+          <span class="txt"><b>إظهار الآية</b><small>شريط هادي تحت ألبوم الصور</small></span>
+          <button type="button" class="switch" id="dailyVerseSwitch" role="switch" aria-checked="true" aria-label="إظهار الآية"><i></i></button>
+        </div>
         <div class="set-group">
           <p class="set-label">لون الموقع</p>
           <p class="set-hint" id="accentHint">اختار لون التمييز اللي يعجبك.</p>
@@ -1994,6 +2137,34 @@
           <p class="set-hint">يرجع كل الإعدادات زي ما كانت.</p>
           <button type="button" class="reset-btn" id="resetSettingsBtn">إعادة ضبط الإعدادات</button>
         </div>
+      </section>
+
+      <button type="button" class="side-item" data-panel-btn="prayer" aria-expanded="false" aria-controls="panel-prayer">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span>
+        مواقيت الصلاة
+        <span class="meta" id="prayerMeta"></span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <section class="side-panel" id="panel-prayer" hidden aria-label="مواقيت الصلاة">
+        <h3>مواقيت الصلاة — طوخ</h3>
+        <p class="panel-lead">محسوبة على طريقة هيئة المساحة المصرية.</p>
+        <div id="prayerBody"></div>
+        <div class="switch-row">
+          <span class="txt"><b>تنبيه عند دخول وقت الصلاة</b><small>بيشتغل والموقع مفتوح على جهازك</small></span>
+          <button type="button" class="switch" id="prayerAlertSwitch" role="switch" aria-checked="false" aria-label="تنبيه عند دخول وقت الصلاة"><i></i></button>
+        </div>
+      </section>
+
+      <button type="button" class="side-item" data-panel-btn="quran" aria-expanded="false" aria-controls="panel-quran">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+        سماع القرآن
+        <span class="meta">بصوت المنشاوي</span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <section class="side-panel" id="panel-quran" hidden aria-label="سماع القرآن">
+        <h3>سماع القرآن الكريم</h3>
+        <p class="panel-lead">بصوت الشيخ محمد صديق المنشاوي (مجود). السماع بالبث وبيحتاج اتصال بالنت.</p>
+        <div id="quranBody"></div>
       </section>
 
       <button type="button" class="side-item" id="sideCartBtn">
@@ -2229,6 +2400,18 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="dua-card" id="duaCard" role="dialog" aria-label="دعاء بعد الأكل" aria-hidden="true">
+  <div id="duaCardBody"></div>
+  <button type="button" class="dc-close" id="duaCardClose">تمام</button>
+</div>
+
+<div class="mini-player" id="miniPlayer" hidden>
+  <span class="mp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span>
+  <span class="mp-txt"><b id="miniPlayerTitle"></b><small id="miniPlayerSub"></small></span>
+  <button type="button" class="mp-btn" id="miniPlayerToggle" aria-label="أوقف السماع مؤقتاً"></button>
+  <button type="button" class="mp-btn mp-stop" id="miniPlayerStop" aria-label="اقفل المشغّل">✕</button>
+</div>
 
 <script>
 "use strict";
@@ -2522,7 +2705,20 @@ var STR_EN={
 "عرض الصورة بحجم كبير":"View photo large","اقفل الصورة":"Close photo","اقفل":"Close",
 "وقت الاستلام":"Pickup Time",
 "في أقرب وقت":"As Soon as Possible","وقت محدد":"Scheduled Time","اختار الوقت":"Choose the Time",
-"اختار الوقت اللي تحب تستلم فيه طلبك.":"Choose the time you would like to receive your order."
+"اختار الوقت اللي تحب تستلم فيه طلبك.":"Choose the time you would like to receive your order.",
+"إظهار الآية":"Show the Verse",
+"شريط هادي تحت ألبوم الصور":"A quiet strip under the photo album",
+"آية من القرآن الكريم":"A Verse from the Holy Qur'an",
+"مواقيت الصلاة":"Prayer Times","مواقيت الصلاة — طوخ":"Prayer Times — Toukh",
+"محسوبة على طريقة هيئة المساحة المصرية.":"Calculated by the Egyptian General Authority of Survey method.",
+"تنبيه عند دخول وقت الصلاة":"Alert When Prayer Time Begins",
+"بيشتغل والموقع مفتوح على جهازك":"Works while the site is open on your device",
+"سماع القرآن":"Listen to the Qur'an","بصوت المنشاوي":"Minshawi recitation",
+"سماع القرآن الكريم":"Listen to the Holy Qur'an",
+"بصوت الشيخ محمد صديق المنشاوي (مجود). السماع بالبث وبيحتاج اتصال بالنت.":
+"Recited by Sheikh Muhammad Siddiq El-Minshawi (mujawwad). Listening streams online and needs an internet connection.",
+"دعاء بعد الأكل":"Dua After Eating","تمام":"OK",
+"أوقف السماع مؤقتاً":"Pause listening","اقفل المشغّل":"Close player"
 };
 function trStr(s){
   if(LANG!=="en" || !s) return s;
@@ -2538,7 +2734,9 @@ var DYNAMIC_IDS={menuSections:1,favWrap:1,catNav:1,sideCats:1,cartLines:1,cartUp
   thanksText:1,toast:1,albumLive:1,drawerCount:1,cartBarLabel:1,cartBarTotal:1,
   checkoutTitle:1,pickupNote:1,usualWrap:1,scheduleLabel:1,menuViewer:1,
   cartReminder:1,closingSoon:1,addrSlots:1,searchSuggest:1,cartBarCta:1,
-  resetSettingsBtn:1,gameModal:1,gamesModal:1};
+  resetSettingsBtn:1,gameModal:1,gamesModal:1,
+  dailyVerseBody:1,footDua:1,prayerMeta:1,prayerBody:1,quranBody:1,
+  duaCard:1,miniPlayer:1};
 function inDynamic(node){
   var el=node.nodeType===1?node:node.parentElement;
   while(el){
@@ -3888,6 +4086,7 @@ document.getElementById("sendOrder").addEventListener("click",function(){
   hideCartReminder();
   try{ localStorage.removeItem(CART_KEY); }catch(e){}
   window.open(url,"_blank");
+  showDuaCard();
 });
 Object.keys(CUSTOMER_FIELDS).forEach(function(id){
   var el=document.getElementById(id);
@@ -4413,7 +4612,8 @@ document.getElementById("resetSettingsBtn").addEventListener("click",function(){
    "welldone-fulfillment","welldone-sound","welldone-reduce-motion",
    "welldone-vibrate","welldone-images","welldone-big-buttons",
    "welldone-accent","welldone-sort","welldone-photo-size",
-   "welldone-cart-bar","welldone-wa-float"]
+   "welldone-cart-bar","welldone-wa-float",
+   "welldone-daily-verse","welldone-prayer-alert"]
    .forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
   AUTO_THEME=false;
   FULFILLMENT="delivery";
@@ -4427,10 +4627,14 @@ document.getElementById("resetSettingsBtn").addEventListener("click",function(){
   PHOTO_SIZE="small";
   SHOW_CART_BAR=true;
   SHOW_WA_FLOAT=true;
+  SHOW_DAILY_VERSE=true;
+  PRAYER_ALERT=false;
   var d=document.documentElement;
   ["data-font","data-motion","data-images","data-buttons","data-accent",
-   "data-photo-size","data-cartbar","data-wafloat"]
+   "data-photo-size","data-cartbar","data-wafloat","data-verse"]
    .forEach(function(a){ d.removeAttribute(a); });
+  paintDailyVerse();
+  paintPrayer();
   initCardReveal();
   document.dispatchEvent(new Event("wd:motion"));
   document.dispatchEvent(new Event("wd:images"));
@@ -5938,6 +6142,454 @@ document.addEventListener("visibilitychange",function(){
     openHub(document.getElementById("openSideMenu"));
   });
 })();
+
+/* ---------- the chosen verse, dua after eating, prayer times,
+   and Qur'an listening (Minshawi, mujawwad) ----------
+   Religious texts are shown with their source. The verse in the strip
+   under the album is the one the owner chose (Al-Infitar 6-7), fixed.
+   Prayer times are calculated on
+   the device for Toukh by the Egyptian method (Fajr 19.5°, Isha 17.5°,
+   Asr Shafi'i) — no external service. Qur'an audio streams from
+   mp3quran.net, so listening needs an internet connection. */
+var SHOW_DAILY_VERSE=true, PRAYER_ALERT=false;
+try{
+  SHOW_DAILY_VERSE=localStorage.getItem("welldone-daily-verse")!=="0";
+  PRAYER_ALERT=localStorage.getItem("welldone-prayer-alert")==="1";
+}catch(e){}
+
+
+function cairoParts(date){
+  try{
+    var parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",
+      year:"numeric",month:"2-digit",day:"2-digit",
+      hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date||new Date());
+    var o={};
+    parts.forEach(function(p){ o[p.type]=parseInt(p.value,10); });
+    o.hour=o.hour%24;
+    return o;
+  }catch(e){
+    var d=date||new Date();
+    return {year:d.getFullYear(),month:d.getMonth()+1,day:d.getDate(),
+      hour:d.getHours(),minute:d.getMinutes(),second:d.getSeconds()};
+  }
+}
+function cairoUtcOffsetHours(y,m,d){
+  /* offset of Africa/Cairo from UTC on that date (handles summer time) */
+  var noonUtc=Date.UTC(y,m-1,d,12,0,0);
+  var p=cairoParts(new Date(noonUtc));
+  var asUtc=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
+  return Math.round((asUtc-noonUtc)/3600000);
+}
+function arDigits(s){
+  return String(s).replace(/\d/g,function(c){ return "٠١٢٣٤٥٦٧٨٩"[c]; });
+}
+
+function paintDailyVerse(){
+  var body=document.getElementById("dailyVerseBody");
+  if(!body) return;
+  /* the verse the owner chose for the strip under the album */
+  var html='<span class="dv-label">'+t("آية","A Verse")+'</span>'+
+    '<p class="dv-text" dir="rtl" lang="ar">﴿ يَا أَيُّهَا الْإِنسَانُ مَا غَرَّكَ بِرَبِّكَ الْكَرِيمِ ۝ الَّذِي خَلَقَكَ فَسَوَّاكَ فَعَدَلَكَ ﴾</p>';
+  if(LANG==="en") html+='<p class="dv-meaning">O mankind, what has deceived you concerning your Lord, the Generous, Who created you, proportioned you, and balanced you.</p>';
+  html+='<p class="dv-source">'+t("سورة الانفطار — الآيتان ٦-٧","Qur'an 82:6-7 (Al-Infitar)")+'</p>';
+  body.innerHTML=html;
+  var sw=document.getElementById("dailyVerseSwitch");
+  if(sw) sw.setAttribute("aria-checked",SHOW_DAILY_VERSE?"true":"false");
+}
+document.getElementById("dailyVerseSwitch").addEventListener("click",function(){
+  SHOW_DAILY_VERSE=!SHOW_DAILY_VERSE;
+  try{ localStorage.setItem("welldone-daily-verse",SHOW_DAILY_VERSE?"1":"0"); }catch(e){}
+  if(SHOW_DAILY_VERSE) document.documentElement.removeAttribute("data-verse");
+  else document.documentElement.setAttribute("data-verse","off");
+  paintDailyVerse();
+  toast(SHOW_DAILY_VERSE
+    ? t("الآية هتظهر تحت الألبوم","The verse will show under the album")
+    : t("اتخفى شريط الآية","The verse strip is hidden"));
+});
+
+/* dua after eating: footer + a quiet card after sending an order */
+var DUA_AR="الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ";
+function duaHtml(labelClass,textClass,meaningClass,sourceClass,label){
+  var html='<span class="'+labelClass+'">'+label+'</span>'+
+    '<p class="'+textClass+'" dir="rtl" lang="ar">﴿ '+DUA_AR+' ﴾</p>';
+  if(LANG==="en") html+='<p class="'+meaningClass+'">All praise is for Allah, Who fed us, gave us drink, and made us Muslims.</p>';
+  html+='<p class="'+sourceClass+'">'+t("رواه أبو داود والترمذي","Abu Dawud & At-Tirmidhi")+'</p>';
+  return html;
+}
+function paintFootDua(){
+  var el=document.getElementById("footDua");
+  if(el) el.innerHTML=duaHtml("fd-label","fd-text","fd-meaning","fd-source",
+    t("دعاء بعد الأكل","Dua After Eating"));
+}
+var duaCardTimer=null;
+function showDuaCard(){
+  var card=document.getElementById("duaCard");
+  if(!card) return;
+  document.getElementById("duaCardBody").innerHTML=
+    duaHtml("dc-label","dc-text","dc-meaning","dc-source",
+      t("جزاكم الله خيرًا — دعاء بعد الأكل","May Allah reward you — Dua after eating"));
+  document.getElementById("duaCardClose").textContent=t("تمام","OK");
+  card.classList.add("show");
+  card.setAttribute("aria-hidden","false");
+  clearTimeout(duaCardTimer);
+  duaCardTimer=setTimeout(hideDuaCard,15000);
+}
+function hideDuaCard(){
+  var card=document.getElementById("duaCard");
+  if(!card) return;
+  card.classList.remove("show");
+  card.setAttribute("aria-hidden","true");
+  clearTimeout(duaCardTimer);
+}
+document.getElementById("duaCardClose").addEventListener("click",hideDuaCard);
+
+/* prayer times for Toukh (30.353, 31.200), Egyptian method */
+var PRAYERS=[
+ {id:"fajr",ar:"الفجر",en:"Fajr"},
+ {id:"sunrise",ar:"الشروق",en:"Sunrise"},
+ {id:"dhuhr",ar:"الظهر",en:"Dhuhr"},
+ {id:"asr",ar:"العصر",en:"Asr"},
+ {id:"maghrib",ar:"المغرب",en:"Maghrib"},
+ {id:"isha",ar:"العشاء",en:"Isha"}
+];
+function prayerTimesFor(y,m,d){
+  var lat=30.353,lng=31.200,tz=cairoUtcOffsetHours(y,m,d);
+  var D=Math.PI/180;
+  function fix(a,n){ a=a-n*Math.floor(a/n); return a<0?a+n:a; }
+  function julian(y,m,d){
+    if(m<=2){ y--; m+=12; }
+    var A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+    return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;
+  }
+  var jd=julian(y,m,d)-lng/(15*24);
+  function sunPos(j){
+    var dd=j-2451545.0;
+    var g=fix(357.529+0.98560028*dd,360),q=fix(280.459+0.98564736*dd,360);
+    var L=fix(q+1.915*Math.sin(g*D)+0.020*Math.sin(2*g*D),360);
+    var e=23.439-0.00000036*dd;
+    var RA=Math.atan2(Math.cos(e*D)*Math.sin(L*D),Math.cos(L*D))/D/15;
+    var decl=Math.asin(Math.sin(e*D)*Math.sin(L*D))/D;
+    return {decl:decl,eqt:q/15-fix(RA,24)};
+  }
+  function midDay(t){ return fix(12-sunPos(jd+t).eqt,24); }
+  function angleTime(angle,t,dir){
+    var sp=sunPos(jd+t);
+    var cosH=(-Math.sin(angle*D)-Math.sin(sp.decl*D)*Math.sin(lat*D))/
+      (Math.cos(sp.decl*D)*Math.cos(lat*D));
+    var H=Math.acos(Math.max(-1,Math.min(1,cosH)))/D/15;
+    return midDay(t)+dir*H;
+  }
+  function asrTime(t){
+    var sp=sunPos(jd+t);
+    var angle=-Math.atan(1/(1+Math.tan(Math.abs(lat-sp.decl)*D)))/D;
+    return angleTime(angle,t,1);
+  }
+  var times={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};
+  for(var i=0;i<2;i++){
+    times={
+      fajr:angleTime(19.5,times.fajr/24,-1),
+      sunrise:angleTime(0.833,times.sunrise/24,-1),
+      dhuhr:midDay(times.dhuhr/24),
+      asr:asrTime(times.asr/24),
+      maghrib:angleTime(0.833,times.maghrib/24,1),
+      isha:angleTime(17.5,times.isha/24,1)
+    };
+  }
+  var out={};
+  PRAYERS.forEach(function(pr){ out[pr.id]=fix(times[pr.id]+tz-lng/15,24); });
+  return out;
+}
+function fmtPrayerTime(hours){
+  var total=Math.round(hours*60)%(24*60);
+  var h=Math.floor(total/60),m=total%60;
+  var h12=h%12; if(h12===0) h12=12;
+  var mm=(m<10?"0":"")+m;
+  if(LANG==="en") return h12+":"+mm+" "+(h<12?"AM":"PM");
+  return arDigits(h12+":"+mm)+" "+(h<12?"ص":"م");
+}
+function prayerName(pr){ return LANG==="en"?pr.en:pr.ar; }
+function nextPrayerInfo(){
+  var p=cairoParts();
+  var nowH=p.hour+p.minute/60+p.second/3600;
+  var today=prayerTimesFor(p.year,p.month,p.day);
+  for(var i=0;i<PRAYERS.length;i++){
+    var pr=PRAYERS[i];
+    if(today[pr.id]>nowH) return {prayer:pr,time:today[pr.id],minsLeft:Math.round((today[pr.id]-nowH)*60),today:today};
+  }
+  var tomorrow=new Date(Date.UTC(p.year,p.month-1,p.day)+86400000);
+  var tm=prayerTimesFor(tomorrow.getUTCFullYear(),tomorrow.getUTCMonth()+1,tomorrow.getUTCDate());
+  return {prayer:PRAYERS[0],time:tm.fajr,minsLeft:Math.round((24-nowH+tm.fajr)*60),today:today};
+}
+function countdownText(mins){
+  if(mins<1) return t("دلوقتي","now");
+  var h=Math.floor(mins/60),m=mins%60;
+  if(LANG==="en"){
+    if(h&&m) return "in "+h+"h "+m+"m";
+    if(h) return "in "+h+"h";
+    return "in "+m+"m";
+  }
+  if(!h) return "بعد "+arDigits(m)+" دقيقة";
+  if(h===1&&!m) return "بعد ساعة";
+  if(h===2&&!m) return "بعد ساعتين";
+  if(!m) return "بعد "+arDigits(h)+" ساعات";
+  return "بعد "+arDigits(h)+" ساعة و"+arDigits(m)+" دقيقة";
+}
+function paintPrayer(){
+  var info=nextPrayerInfo();
+  var meta=document.getElementById("prayerMeta");
+  if(meta) meta.textContent=prayerName(info.prayer)+" "+fmtPrayerTime(info.time);
+  var body=document.getElementById("prayerBody");
+  if(body){
+    var html='<p class="prayer-next">'+
+      t("الصلاة الجاية: ","Next prayer: ")+"<b>"+prayerName(info.prayer)+"</b> — "+
+      fmtPrayerTime(info.time)+" ("+countdownText(info.minsLeft)+")</p>"+
+      '<div class="prayer-list">';
+    PRAYERS.forEach(function(pr){
+      var isNext=pr.id===info.prayer.id;
+      html+='<div class="prayer-row'+(isNext?" is-next":"")+'"><span>'+prayerName(pr)+
+        (isNext?'<span class="next-tag">'+t("الجاية","Next")+"</span>":"")+
+        '</span><span class="pt">'+fmtPrayerTime(info.today[pr.id])+"</span></div>";
+    });
+    html+="</div>";
+    body.innerHTML=html;
+  }
+  var sw=document.getElementById("prayerAlertSwitch");
+  if(sw) sw.setAttribute("aria-checked",PRAYER_ALERT?"true":"false");
+}
+document.getElementById("prayerAlertSwitch").addEventListener("click",function(){
+  if(PRAYER_ALERT){
+    PRAYER_ALERT=false;
+    try{ localStorage.setItem("welldone-prayer-alert","0"); }catch(e){}
+    paintPrayer();
+    toast(t("تنبيه الصلاة اتقفل","Prayer alert is off"));
+    return;
+  }
+  if(!("Notification" in window)){
+    toast(t("المتصفح ده مش بيدعم التنبيهات","This browser does not support notifications"));
+    return;
+  }
+  function enable(){
+    PRAYER_ALERT=true;
+    try{ localStorage.setItem("welldone-prayer-alert","1"); }catch(e){}
+    paintPrayer();
+    toast(t("تنبيه الصلاة اشتغل — والموقع مفتوح","Prayer alert is on — while the site is open"));
+  }
+  if(Notification.permission==="granted") enable();
+  else if(Notification.permission==="denied")
+    toast(t("التنبيهات مقفولة من إعدادات المتصفح، فعّلها الأول","Notifications are blocked in your browser settings — allow them first"));
+  else Notification.requestPermission().then(function(res){
+    if(res==="granted") enable();
+    else toast(t("من غير إذن التنبيهات مش هنقدر ننبهك","Without notification permission we cannot alert you"));
+  });
+});
+var lastPrayerAlertKey="";
+function checkPrayerAlert(){
+  if(!PRAYER_ALERT || !("Notification" in window) || Notification.permission!=="granted") return;
+  var p=cairoParts();
+  var times=prayerTimesFor(p.year,p.month,p.day);
+  PRAYERS.forEach(function(pr){
+    if(pr.id==="sunrise") return;
+    var total=Math.round(times[pr.id]*60)%(24*60);
+    if(total!==p.hour*60+p.minute) return;
+    var key=p.year+"-"+p.month+"-"+p.day+"-"+pr.id;
+    if(key===lastPrayerAlertKey) return;
+    lastPrayerAlertKey=key;
+    var title=t("حان وقت صلاة ","It is time for ")+prayerName(pr);
+    try{ new Notification(title,{body:t("مواقيت الصلاة — طوخ","Prayer times — Toukh")}); }catch(e){}
+    toast(title);
+  });
+}
+setInterval(function(){ paintPrayer(); checkPrayerAlert(); },30000);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden){ paintPrayer(); paintDailyVerse(); }
+});
+
+/* Qur'an listening — Sheikh Muhammad Siddiq El-Minshawi (murattal),
+   streamed from mp3quran.net (needs internet, nothing stored here) */
+var SURAHS=[
+["الفاتحة","Al-Fatihah"],["البقرة","Al-Baqarah"],["آل عمران","Aal-e-Imran"],["النساء","An-Nisa"],
+["المائدة","Al-Ma'idah"],["الأنعام","Al-An'am"],["الأعراف","Al-A'raf"],["الأنفال","Al-Anfal"],
+["التوبة","At-Tawbah"],["يونس","Yunus"],["هود","Hud"],["يوسف","Yusuf"],["الرعد","Ar-Ra'd"],
+["إبراهيم","Ibrahim"],["الحجر","Al-Hijr"],["النحل","An-Nahl"],["الإسراء","Al-Isra"],
+["الكهف","Al-Kahf"],["مريم","Maryam"],["طه","Ta-Ha"],["الأنبياء","Al-Anbiya"],["الحج","Al-Hajj"],
+["المؤمنون","Al-Mu'minun"],["النور","An-Nur"],["الفرقان","Al-Furqan"],["الشعراء","Ash-Shu'ara"],
+["النمل","An-Naml"],["القصص","Al-Qasas"],["العنكبوت","Al-Ankabut"],["الروم","Ar-Rum"],
+["لقمان","Luqman"],["السجدة","As-Sajdah"],["الأحزاب","Al-Ahzab"],["سبأ","Saba"],["فاطر","Fatir"],
+["يس","Ya-Sin"],["الصافات","As-Saffat"],["ص","Sad"],["الزمر","Az-Zumar"],["غافر","Ghafir"],
+["فصلت","Fussilat"],["الشورى","Ash-Shura"],["الزخرف","Az-Zukhruf"],["الدخان","Ad-Dukhan"],
+["الجاثية","Al-Jathiyah"],["الأحقاف","Al-Ahqaf"],["محمد","Muhammad"],["الفتح","Al-Fath"],
+["الحجرات","Al-Hujurat"],["ق","Qaf"],["الذاريات","Adh-Dhariyat"],["الطور","At-Tur"],
+["النجم","An-Najm"],["القمر","Al-Qamar"],["الرحمن","Ar-Rahman"],["الواقعة","Al-Waqi'ah"],
+["الحديد","Al-Hadid"],["المجادلة","Al-Mujadila"],["الحشر","Al-Hashr"],["الممتحنة","Al-Mumtahanah"],
+["الصف","As-Saff"],["الجمعة","Al-Jumu'ah"],["المنافقون","Al-Munafiqun"],["التغابن","At-Taghabun"],
+["الطلاق","At-Talaq"],["التحريم","At-Tahrim"],["الملك","Al-Mulk"],["القلم","Al-Qalam"],
+["الحاقة","Al-Haqqah"],["المعارج","Al-Ma'arij"],["نوح","Nuh"],["الجن","Al-Jinn"],
+["المزمل","Al-Muzzammil"],["المدثر","Al-Muddaththir"],["القيامة","Al-Qiyamah"],["الإنسان","Al-Insan"],
+["المرسلات","Al-Mursalat"],["النبأ","An-Naba"],["النازعات","An-Nazi'at"],["عبس","Abasa"],
+["التكوير","At-Takwir"],["الانفطار","Al-Infitar"],["المطففين","Al-Mutaffifin"],["الانشقاق","Al-Inshiqaq"],
+["البروج","Al-Buruj"],["الطارق","At-Tariq"],["الأعلى","Al-A'la"],["الغاشية","Al-Ghashiyah"],
+["الفجر","Al-Fajr"],["البلد","Al-Balad"],["الشمس","Ash-Shams"],["الليل","Al-Layl"],
+["الضحى","Ad-Duha"],["الشرح","Ash-Sharh"],["التين","At-Tin"],["العلق","Al-Alaq"],
+["القدر","Al-Qadr"],["البينة","Al-Bayyinah"],["الزلزلة","Az-Zalzalah"],["العاديات","Al-Adiyat"],
+["القارعة","Al-Qari'ah"],["التكاثر","At-Takathur"],["العصر","Al-Asr"],["الهمزة","Al-Humazah"],
+["الفيل","Al-Fil"],["قريش","Quraysh"],["الماعون","Al-Ma'un"],["الكوثر","Al-Kawthar"],
+["الكافرون","Al-Kafirun"],["النصر","An-Nasr"],["المسد","Al-Masad"],["الإخلاص","Al-Ikhlas"],
+["الفلق","Al-Falaq"],["الناس","An-Nas"]
+];
+var quranAudio=new Audio();
+quranAudio.preload="none";
+var quranSurah=1,quranLoaded=0,quranSeeking=false;
+function surahName(n){ return LANG==="en" ? SURAHS[n-1][1] : SURAHS[n-1][0]; }
+function surahUrl(n){
+  var s=String(n); while(s.length<3) s="0"+s;
+  return "https://server10.mp3quran.net/minsh_mjwd/"+s+".mp3";
+}
+function fmtAudioTime(sec){
+  if(!isFinite(sec)||sec<0) sec=0;
+  sec=Math.floor(sec);
+  var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  var mm=(h&&m<10?"0":"")+m,ss=(s<10?"0":"")+s;
+  return (h?h+":":"")+mm+":"+ss;
+}
+var ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+var ICON_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+function paintQuran(){
+  var body=document.getElementById("quranBody");
+  if(!body) return;
+  var chips=[1,18,36,56,67,112].map(function(n){
+    return '<button type="button" class="quran-chip'+(n===quranSurah?" sel":"")+
+      '" data-surah="'+n+'">'+surahName(n)+"</button>";
+  }).join("");
+  var options=SURAHS.map(function(s,i){
+    var n=i+1;
+    var label=LANG==="en" ? n+". "+s[1]+" ("+s[0]+")" : arDigits(n)+". سورة "+s[0];
+    return '<option value="'+n+'"'+(n===quranSurah?" selected":"")+">"+label+"</option>";
+  }).join("");
+  body.innerHTML=
+    '<div class="quran-chips" role="group" aria-label="'+t("سور مشهورة","Popular surahs")+'">'+chips+"</div>"+
+    '<select class="quran-select" id="quranSelect" aria-label="'+t("اختار سورة","Choose a surah")+'">'+options+"</select>"+
+    '<div class="quran-controls">'+
+      '<button type="button" class="quran-play" id="quranPlay" aria-label="'+
+        (quranAudio.paused?t("شغّل السماع","Play"):t("أوقف السماع مؤقتاً","Pause"))+'">'+
+        (quranAudio.paused?ICON_PLAY:ICON_PAUSE)+"</button>"+
+      '<div class="quran-progress">'+
+        '<input type="range" id="quranRange" min="0" max="1000" value="0" aria-label="'+t("تقدم السماع","Listening progress")+'" />'+
+        '<div class="quran-times"><span id="quranCur">0:00</span><span id="quranDur">0:00</span></div>'+
+      "</div>"+
+    "</div>"+
+    '<p class="quran-now">'+t("سورة ","Surah ")+surahName(quranSurah)+
+      "<small>"+t("الشيخ محمد صديق المنشاوي — مجود","Sheikh Muhammad Siddiq El-Minshawi — mujawwad")+"</small></p>";
+  body.querySelectorAll("[data-surah]").forEach(function(b){
+    b.addEventListener("click",function(){ chooseSurah(parseInt(b.dataset.surah,10),true); });
+  });
+  document.getElementById("quranSelect").addEventListener("change",function(){
+    chooseSurah(parseInt(this.value,10),!quranAudio.paused||quranLoaded!==0);
+  });
+  document.getElementById("quranPlay").addEventListener("click",toggleQuran);
+  var range=document.getElementById("quranRange");
+  range.addEventListener("input",function(){
+    quranSeeking=true;
+    if(quranAudio.duration)
+      document.getElementById("quranCur").textContent=fmtAudioTime(range.value/1000*quranAudio.duration);
+  });
+  range.addEventListener("change",function(){
+    if(quranAudio.duration) quranAudio.currentTime=range.value/1000*quranAudio.duration;
+    quranSeeking=false;
+  });
+  paintQuranProgress();
+  paintMiniPlayer();
+}
+function paintQuranProgress(){
+  var range=document.getElementById("quranRange");
+  if(!range) return;
+  if(!quranSeeking && quranAudio.duration)
+    range.value=Math.round(quranAudio.currentTime/quranAudio.duration*1000);
+  var cur=document.getElementById("quranCur"),dur=document.getElementById("quranDur");
+  if(cur) cur.textContent=fmtAudioTime(quranAudio.currentTime);
+  if(dur) dur.textContent=fmtAudioTime(quranAudio.duration);
+}
+function chooseSurah(n,play){
+  quranSurah=n;
+  if(quranLoaded!==n){
+    quranAudio.src=surahUrl(n);
+    quranLoaded=n;
+  }
+  paintQuran();
+  if(play) playQuran();
+}
+function playQuran(){
+  if(quranLoaded!==quranSurah){
+    quranAudio.src=surahUrl(quranSurah);
+    quranLoaded=quranSurah;
+  }
+  var p=quranAudio.play();
+  if(p&&p.catch) p.catch(function(){
+    toast(t("مش قادرين نشغّل دلوقتي — اتأكد من النت","Could not play right now — check your internet connection"));
+  });
+  if("mediaSession" in navigator){
+    try{
+      navigator.mediaSession.metadata=new MediaMetadata({
+        title:t("سورة ","Surah ")+surahName(quranSurah),
+        artist:t("الشيخ محمد صديق المنشاوي","Sheikh Muhammad Siddiq El-Minshawi"),
+        album:"Well Done"
+      });
+    }catch(e){}
+  }
+}
+function toggleQuran(){
+  if(quranAudio.paused) playQuran();
+  else quranAudio.pause();
+}
+function paintMiniPlayer(){
+  var mini=document.getElementById("miniPlayer");
+  if(!mini) return;
+  var menuOpen=document.getElementById("sideMenu").classList.contains("open");
+  var show=quranLoaded!==0 && !menuOpen;
+  mini.hidden=!show;
+  if(!show) return;
+  document.getElementById("miniPlayerTitle").textContent=t("سورة ","Surah ")+surahName(quranSurah);
+  document.getElementById("miniPlayerSub").textContent=
+    t("المنشاوي — مجود","El-Minshawi — mujawwad")+" • "+fmtAudioTime(quranAudio.currentTime);
+  var btn=document.getElementById("miniPlayerToggle");
+  btn.innerHTML=quranAudio.paused?ICON_PLAY:ICON_PAUSE;
+  btn.setAttribute("aria-label",quranAudio.paused?t("شغّل السماع","Play"):t("أوقف السماع مؤقتاً","Pause"));
+}
+document.getElementById("miniPlayerToggle").addEventListener("click",toggleQuran);
+document.getElementById("miniPlayerStop").addEventListener("click",function(){
+  quranAudio.pause();
+  quranAudio.removeAttribute("src");
+  quranAudio.load();
+  quranLoaded=0;
+  paintQuran();
+});
+quranAudio.addEventListener("play",function(){ paintQuran(); });
+quranAudio.addEventListener("pause",function(){ paintQuran(); });
+quranAudio.addEventListener("loadedmetadata",paintQuranProgress);
+quranAudio.addEventListener("timeupdate",function(){
+  paintQuranProgress();
+  var mini=document.getElementById("miniPlayer");
+  if(mini&&!mini.hidden)
+    document.getElementById("miniPlayerSub").textContent=
+      t("المنشاوي — مجود","El-Minshawi — mujawwad")+" • "+fmtAudioTime(quranAudio.currentTime);
+});
+quranAudio.addEventListener("ended",function(){
+  if(quranSurah<114) chooseSurah(quranSurah+1,true);
+  else paintQuran();
+});
+quranAudio.addEventListener("error",function(){
+  if(!quranLoaded) return;
+  toast(t("السماع وقف — اتأكد من النت وجرّب تاني","Listening stopped — check your internet and try again"));
+});
+new MutationObserver(paintMiniPlayer).observe(
+  document.getElementById("sideMenu"),{attributes:true,attributeFilter:["class"]});
+
+document.addEventListener("wd:lang",function(){
+  paintDailyVerse(); paintFootDua(); paintPrayer(); paintQuran();
+});
+paintDailyVerse();
+paintFootDua();
+paintPrayer();
+paintQuran();
 
 renderMenu();
 restoreSavedCart();
