@@ -490,6 +490,40 @@
   .daily-verse .dv-source{color:var(--faint);font-weight:800;font-size:.82rem;margin:5px 0 0}
   .daily-verse .dv-hadith{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
   .daily-verse .dv-hadith-text{font-size:1.18rem;line-height:1.9}
+  /* tap the verse / hadith to open its tafsir / explanation */
+  .daily-verse .dv-toggle{
+    display:block;width:100%;text-align:start;background:none;border:0;padding:0;
+    cursor:pointer;color:inherit;font:inherit;border-radius:10px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .daily-verse .dv-toggle:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+  .daily-verse .dv-hint{
+    display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+    padding:4px 11px;border-radius:999px;background:var(--icon-bg);
+    border:1px solid rgba(var(--accent-rgb),.35);
+    color:var(--orange-2);font-weight:900;font-size:.78rem;
+  }
+  .daily-verse .dv-hint svg{width:13px;height:13px;stroke:var(--orange-2);transition:transform .3s ease}
+  .daily-verse .dv-toggle[aria-expanded="true"] .dv-hint svg{transform:rotate(180deg)}
+  .daily-verse .dv-panel{
+    display:grid;grid-template-rows:0fr;opacity:0;
+    transition:grid-template-rows .35s ease,opacity .3s ease,margin-top .35s ease;
+  }
+  .daily-verse .dv-panel.open{grid-template-rows:1fr;opacity:1;margin-top:10px}
+  .daily-verse .dv-panel-in{overflow:hidden;min-height:0}
+  .daily-verse .dv-tafsir{
+    background:var(--icon-bg);border:1px solid var(--line);border-radius:12px;
+    padding:11px 14px;color:var(--ink);font-weight:600;line-height:1.95;
+    font-size:.97rem;margin:0;
+  }
+  .daily-verse .dv-tafsir .dv-tafsir-src{
+    display:block;margin-top:7px;color:var(--faint);font-weight:800;font-size:.8rem;
+  }
+  @media (prefers-reduced-motion:reduce){
+    .daily-verse .dv-panel,.daily-verse .dv-hint svg{transition:none}
+  }
+  html[data-motion="reduce"] .daily-verse .dv-panel,
+  html[data-motion="reduce"] .daily-verse .dv-hint svg{transition:none}
   @media (max-width:560px){
     .daily-verse{padding:11px 13px;gap:10px}
     .daily-verse .dv-text{font-size:1.18rem;line-height:1.9}
@@ -6187,23 +6221,71 @@ function arDigits(s){
   return String(s).replace(/\d/g,function(c){ return "٠١٢٣٤٥٦٧٨٩"[c]; });
 }
 
+/* tapping the verse / hadith opens its tafsir / explanation */
+var DV_OPEN={verse:false,hadith:false};
+function dvHint(open,closedLabel){
+  return '<span class="dv-hint"><span class="dv-hint-text">'+
+    (open?t("اضغط للإخفاء","Tap to hide"):closedLabel)+'</span>'+
+    '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>';
+}
+function dvPanel(id,open,inner){
+  return '<div class="dv-panel'+(open?" open":"")+'" id="'+id+'"'+(open?"":' aria-hidden="true"')+
+    '><div class="dv-panel-in"><p class="dv-tafsir">'+inner+'</p></div></div>';
+}
 function paintDailyVerse(){
   var body=document.getElementById("dailyVerseBody");
   if(!body) return;
   /* the verse the owner chose for the strip under the album */
-  var html='<span class="dv-label">'+t("آية","A Verse")+'</span>'+
-    '<p class="dv-text" dir="rtl" lang="ar">﴿ وَقُلِ اعْمَلُوا فَسَيَرَى اللَّهُ عَمَلَكُمْ وَرَسُولُهُ وَالْمُؤْمِنُونَ ﴾</p>';
-  if(LANG==="en") html+='<p class="dv-meaning">And say, "Do [as you will], for Allah will see your deeds, and [so will] His Messenger and the believers."</p>';
-  html+='<p class="dv-source">'+t("سورة التوبة — الآية ١٠٥","Qur'an 9:105 (At-Tawbah)")+'</p>';
+  var verseHint=t("اضغط للتفسير","Tap for the tafsir");
+  var html='<button type="button" class="dv-toggle" data-dv="verse" data-hint="'+verseHint+
+    '" aria-expanded="'+(DV_OPEN.verse?"true":"false")+'" aria-controls="dvTafsir" aria-label="'+
+    t("آية من سورة التوبة، اضغط لعرض تفسيرها","A verse from Surah At-Tawbah, tap to show its tafsir")+'">'+
+    '<span class="dv-label">'+t("آية","A Verse")+'</span>'+
+    '<span class="dv-text" dir="rtl" lang="ar" style="display:block">﴿ وَقُلِ اعْمَلُوا فَسَيَرَى اللَّهُ عَمَلَكُمْ وَرَسُولُهُ وَالْمُؤْمِنُونَ ﴾</span>';
+  if(LANG==="en") html+='<span class="dv-meaning" style="display:block">And say, "Do [as you will], for Allah will see your deeds, and [so will] His Messenger and the believers."</span>';
+  html+='<span class="dv-source" style="display:block">'+t("سورة التوبة — الآية ١٠٥","Qur'an 9:105 (At-Tawbah)")+'</span>'+
+    dvHint(DV_OPEN.verse,verseHint)+'</button>';
+  html+=dvPanel("dvTafsir",DV_OPEN.verse,t(
+    "يقول الله تعالى لنبيه ﷺ: قل للناس: اعملوا بطاعة الله، فإن الله مطّلع على أعمالكم لا يخفى عليه منها شيء، وسيُطلع رسوله ﷺ والمؤمنين عليها في الدنيا، ثم تُردّون بعد الموت إلى الله عالم الغيب والشهادة فيخبركم بما كنتم تعملون ويجازيكم عليه. فالآية دعوة إلى الإخلاص وإتقان العمل، لأنه منظورٌ إليه في الدنيا ومحاسَبٌ عليه في الآخرة."+
+    '<span class="dv-tafsir-src">بمعنى تفسير السعدي وابن كثير — مختصرًا</span>',
+    "Allah tells His Prophet ﷺ to say: Work in obedience to Allah, for Allah sees your deeds and none of them is hidden from Him; His Messenger ﷺ and the believers will also see them in this world. Then you will be returned to Allah, Knower of the unseen and the seen, and He will inform you of what you used to do and recompense you for it. So the verse calls to sincerity and excellence in one's work, for it is seen in this life and accounted for in the next."+
+    '<span class="dv-tafsir-src">Summarised from the tafsir of As-Sa\'di and Ibn Kathir</span>'));
   /* the hadith the owner chose: a reminder of the Hereafter */
-  html+='<div class="dv-hadith"><span class="dv-label">'+t("قال رسول الله ﷺ","The Prophet ﷺ said")+'</span>'+
-    '<p class="dv-text dv-hadith-text" dir="rtl" lang="ar">«الْكَيِّسُ مَنْ دَانَ نَفْسَهُ وَعَمِلَ لِمَا بَعْدَ الْمَوْتِ، وَالْعَاجِزُ مَنْ أَتْبَعَ نَفْسَهُ هَوَاهَا وَتَمَنَّى عَلَى اللَّهِ»</p>';
-  if(LANG==="en") html+='<p class="dv-meaning">The wise person is the one who calls himself to account and works for what comes after death, and the incapable person is the one who follows his desires and merely hopes in Allah.</p>';
-  html+='<p class="dv-source">'+t("رواه الترمذي","Narrated by At-Tirmidhi")+'</p></div>';
+  var hadithHint=t("اضغط للشرح","Tap for the explanation");
+  html+='<div class="dv-hadith"><button type="button" class="dv-toggle" data-dv="hadith" data-hint="'+hadithHint+
+    '" aria-expanded="'+(DV_OPEN.hadith?"true":"false")+'" aria-controls="dvSharh" aria-label="'+
+    t("حديث الكيّس من دان نفسه، اضغط لعرض شرحه","The hadith of the wise person, tap to show its explanation")+'">'+
+    '<span class="dv-label">'+t("قال رسول الله ﷺ","The Prophet ﷺ said")+'</span>'+
+    '<span class="dv-text dv-hadith-text" dir="rtl" lang="ar" style="display:block">«الْكَيِّسُ مَنْ دَانَ نَفْسَهُ وَعَمِلَ لِمَا بَعْدَ الْمَوْتِ، وَالْعَاجِزُ مَنْ أَتْبَعَ نَفْسَهُ هَوَاهَا وَتَمَنَّى عَلَى اللَّهِ»</span>';
+  if(LANG==="en") html+='<span class="dv-meaning" style="display:block">The wise person is the one who calls himself to account and works for what comes after death, and the incapable person is the one who follows his desires and merely hopes in Allah.</span>';
+  html+='<span class="dv-source" style="display:block">'+t("رواه الترمذي","Narrated by At-Tirmidhi")+'</span>'+
+    dvHint(DV_OPEN.hadith,hadithHint)+'</button>';
+  html+=dvPanel("dvSharh",DV_OPEN.hadith,t(
+    "الكَيِّس: العاقل الفطن. و«دان نفسه»: حاسبها في الدنيا قبل أن تُحاسَب يوم القيامة، فعمل لما بعد الموت من طاعةٍ واستعدادٍ للآخرة. والعاجز: من ترك نفسه تتبع هواها وشهواتها، ثم تمنّى على الله المغفرة والجنة من غير عمل؛ فالأماني وحدها لا تنفع، وإنما النجاة بالإيمان والعمل الصالح ومحاسبة النفس."+
+    '<span class="dv-tafsir-src">شرح مختصر لمعنى الحديث</span>',
+    "The wise person is the sensible, discerning one: he calls himself to account in this world before he is called to account on the Day of Resurrection, and works for what comes after death in obedience and preparation for the Hereafter. The incapable person lets his soul follow its desires, then merely wishes for Allah's forgiveness and Paradise without deeds; wishes alone do not avail — salvation is through faith, righteous deeds, and holding oneself to account."+
+    '<span class="dv-tafsir-src">A brief explanation of the hadith\'s meaning</span>'));
+  html+='</div>';
   body.innerHTML=html;
   var sw=document.getElementById("dailyVerseSwitch");
   if(sw) sw.setAttribute("aria-checked",SHOW_DAILY_VERSE?"true":"false");
 }
+document.getElementById("dailyVerseBody").addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest(".dv-toggle"):null;
+  if(!btn) return;
+  var key=btn.getAttribute("data-dv");
+  DV_OPEN[key]=!DV_OPEN[key];
+  var open=DV_OPEN[key];
+  btn.setAttribute("aria-expanded",open?"true":"false");
+  var panel=document.getElementById(btn.getAttribute("aria-controls"));
+  if(panel){
+    panel.classList.toggle("open",open);
+    if(open) panel.removeAttribute("aria-hidden");
+    else panel.setAttribute("aria-hidden","true");
+  }
+  var hint=btn.querySelector(".dv-hint-text");
+  if(hint) hint.textContent=open?t("اضغط للإخفاء","Tap to hide"):btn.getAttribute("data-hint");
+});
 document.getElementById("dailyVerseSwitch").addEventListener("click",function(){
   SHOW_DAILY_VERSE=!SHOW_DAILY_VERSE;
   try{ localStorage.setItem("welldone-daily-verse",SHOW_DAILY_VERSE?"1":"0"); }catch(e){}
