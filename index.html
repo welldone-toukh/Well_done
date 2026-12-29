@@ -488,6 +488,8 @@
   }
   .daily-verse .dv-meaning{color:var(--muted);font-weight:600;line-height:1.7;margin:4px 0 0;font-size:.92rem}
   .daily-verse .dv-source{color:var(--faint);font-weight:800;font-size:.82rem;margin:5px 0 0}
+  .daily-verse .dv-hadith{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .daily-verse .dv-hadith-text{font-size:1.18rem;line-height:1.9}
   @media (max-width:560px){
     .daily-verse{padding:11px 13px;gap:10px}
     .daily-verse .dv-text{font-size:1.18rem;line-height:1.9}
@@ -1851,7 +1853,7 @@
   </section>
 
   <div class="wrap">
-    <section class="daily-verse" id="dailyVerse" aria-label="آية من القرآن الكريم">
+    <section class="daily-verse" id="dailyVerse" aria-label="آية وحديث">
       <span class="dv-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg></span>
       <div class="dv-body" id="dailyVerseBody"></div>
     </section>
@@ -2090,8 +2092,8 @@
           <button type="button" class="switch" id="imagesSwitch" role="switch" aria-checked="true" aria-label="إظهار الصور"><i></i></button>
         </div>
         <div class="switch-row">
-          <span class="txt"><b>إظهار الآية</b><small>شريط هادي تحت ألبوم الصور</small></span>
-          <button type="button" class="switch" id="dailyVerseSwitch" role="switch" aria-checked="true" aria-label="إظهار الآية"><i></i></button>
+          <span class="txt"><b>إظهار الآية والحديث</b><small>شريط هادي تحت ألبوم الصور</small></span>
+          <button type="button" class="switch" id="dailyVerseSwitch" role="switch" aria-checked="true" aria-label="إظهار الآية والحديث"><i></i></button>
         </div>
         <div class="set-group">
           <p class="set-label">لون الموقع</p>
@@ -2706,9 +2708,9 @@ var STR_EN={
 "وقت الاستلام":"Pickup Time",
 "في أقرب وقت":"As Soon as Possible","وقت محدد":"Scheduled Time","اختار الوقت":"Choose the Time",
 "اختار الوقت اللي تحب تستلم فيه طلبك.":"Choose the time you would like to receive your order.",
-"إظهار الآية":"Show the Verse",
+"إظهار الآية والحديث":"Show the Verse & Hadith",
 "شريط هادي تحت ألبوم الصور":"A quiet strip under the photo album",
-"آية من القرآن الكريم":"A Verse from the Holy Qur'an",
+"آية وحديث":"A Verse and a Hadith",
 "مواقيت الصلاة":"Prayer Times","مواقيت الصلاة — طوخ":"Prayer Times — Toukh",
 "محسوبة على طريقة هيئة المساحة المصرية.":"Calculated by the Egyptian General Authority of Survey method.",
 "تنبيه عند دخول وقت الصلاة":"Alert When Prayer Time Begins",
@@ -6145,8 +6147,9 @@ document.addEventListener("visibilitychange",function(){
 
 /* ---------- the chosen verse, dua after eating, prayer times,
    and Qur'an listening (Minshawi, mujawwad) ----------
-   Religious texts are shown with their source. The verse in the strip
-   under the album is the one the owner chose (Al-Infitar 6-7), fixed.
+   Religious texts are shown with their source. The verse and hadith in
+   the strip under the album are the ones the owner chose (At-Tawbah 105
+   and the hadith of the wise person, At-Tirmidhi), fixed.
    Prayer times are calculated on
    the device for Toukh by the Egyptian method (Fajr 19.5°, Isha 17.5°,
    Asr Shafi'i) — no external service. Qur'an audio streams from
@@ -6192,6 +6195,11 @@ function paintDailyVerse(){
     '<p class="dv-text" dir="rtl" lang="ar">﴿ وَقُلِ اعْمَلُوا فَسَيَرَى اللَّهُ عَمَلَكُمْ وَرَسُولُهُ وَالْمُؤْمِنُونَ ﴾</p>';
   if(LANG==="en") html+='<p class="dv-meaning">And say, "Do [as you will], for Allah will see your deeds, and [so will] His Messenger and the believers."</p>';
   html+='<p class="dv-source">'+t("سورة التوبة — الآية ١٠٥","Qur'an 9:105 (At-Tawbah)")+'</p>';
+  /* the hadith the owner chose: a reminder of the Hereafter */
+  html+='<div class="dv-hadith"><span class="dv-label">'+t("قال رسول الله ﷺ","The Prophet ﷺ said")+'</span>'+
+    '<p class="dv-text dv-hadith-text" dir="rtl" lang="ar">«الْكَيِّسُ مَنْ دَانَ نَفْسَهُ وَعَمِلَ لِمَا بَعْدَ الْمَوْتِ، وَالْعَاجِزُ مَنْ أَتْبَعَ نَفْسَهُ هَوَاهَا وَتَمَنَّى عَلَى اللَّهِ»</p>';
+  if(LANG==="en") html+='<p class="dv-meaning">The wise person is the one who calls himself to account and works for what comes after death, and the incapable person is the one who follows his desires and merely hopes in Allah.</p>';
+  html+='<p class="dv-source">'+t("رواه الترمذي","Narrated by At-Tirmidhi")+'</p></div>';
   body.innerHTML=html;
   var sw=document.getElementById("dailyVerseSwitch");
   if(sw) sw.setAttribute("aria-checked",SHOW_DAILY_VERSE?"true":"false");
@@ -6203,8 +6211,8 @@ document.getElementById("dailyVerseSwitch").addEventListener("click",function(){
   else document.documentElement.setAttribute("data-verse","off");
   paintDailyVerse();
   toast(SHOW_DAILY_VERSE
-    ? t("الآية هتظهر تحت الألبوم","The verse will show under the album")
-    : t("اتخفى شريط الآية","The verse strip is hidden"));
+    ? t("الآية والحديث هيظهروا تحت الألبوم","The verse and hadith will show under the album")
+    : t("اتخفى شريط الآية والحديث","The verse and hadith strip is hidden"));
 });
 
 /* dua after eating: footer + a quiet card after sending an order */
