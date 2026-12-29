@@ -488,37 +488,10 @@
   }
   .daily-verse .dv-meaning{color:var(--muted);font-weight:600;line-height:1.7;margin:4px 0 0;font-size:.92rem}
   .daily-verse .dv-source{color:var(--faint);font-weight:800;font-size:.82rem;margin:5px 0 0}
-  /* listen button for the chosen verse: opens the official YouTube
-     player for that exact recording, created only on tap so the strip
-     stays light until the customer asks to hear it */
-  .dv-listen-row{flex:1 1 100%;padding-inline-start:50px}
-  .dv-listen{
-    display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 17px;
-    border:0;border-radius:999px;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));
-    color:var(--accent-ink);font-weight:900;font-size:.92rem;
-    box-shadow:0 8px 20px rgba(var(--accent-rgb),.28);
-  }
-  .dv-listen:active{transform:scale(.97)}
-  .dv-listen:focus-visible{outline:3px solid var(--orange-2);outline-offset:2px}
-  .dv-listen svg{width:17px;height:17px;fill:var(--accent-ink);flex:none}
-  html[data-buttons="big"] .dv-listen{min-height:54px;padding:12px 21px;font-size:1rem}
-  .dv-player{flex:1 1 100%;min-width:0}
-  .dv-player[hidden]{display:none}
-  .dv-player-frame{
-    width:min(300px,100%);aspect-ratio:9/16;margin-inline:auto;
-    border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;
-  }
-  .dv-player-frame iframe{width:100%;height:100%;border:0;display:block}
-  .dv-player-note{
-    text-align:center;color:var(--faint);font-weight:700;font-size:.82rem;
-    margin:8px 0 0;line-height:1.7;
-  }
-  .dv-player-note a{color:var(--orange-2);font-weight:900}
   @media (max-width:560px){
     .daily-verse{padding:11px 13px;gap:10px}
     .daily-verse .dv-text{font-size:1.18rem;line-height:1.9}
     .daily-verse .dv-ic{width:34px;height:34px}
-    .dv-listen-row{padding-inline-start:44px}
   }
 
   .price{color:var(--orange-2);font-weight:900;font-size:1.03rem;white-space:nowrap;text-shadow:var(--neon-price)}
@@ -1881,16 +1854,6 @@
     <section class="daily-verse" id="dailyVerse" aria-label="آية من القرآن الكريم">
       <span class="dv-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg></span>
       <div class="dv-body" id="dailyVerseBody"></div>
-      <div class="dv-listen-row">
-        <button type="button" class="dv-listen" id="verseListenBtn" aria-expanded="false" aria-controls="versePlayer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-          <span id="verseListenLabel">اسمعها بصوت المنشاوي</span>
-        </button>
-      </div>
-      <div class="dv-player" id="versePlayer" hidden>
-        <div class="dv-player-frame" id="versePlayerFrame"></div>
-        <p class="dv-player-note"><span id="versePlayerNote">التسجيل من يوتيوب</span> · <a id="versePlayerLink" href="https://youtube.com/shorts/umcWOmvOPI8" target="_blank" rel="noopener">افتح على يوتيوب</a></p>
-      </div>
     </section>
   </div>
 
@@ -6221,58 +6184,18 @@ function arDigits(s){
   return String(s).replace(/\d/g,function(c){ return "٠١٢٣٤٥٦٧٨٩"[c]; });
 }
 
-/* the chosen verse's own recording: the owner picked this exact
-   YouTube Short of El-Minshawi, so the strip embeds YouTube's official
-   player for it — created only when the customer taps listen, and
-   removed on hide so nothing loads or keeps playing in the background */
-var versePlayerOpen=false;
 function paintDailyVerse(){
   var body=document.getElementById("dailyVerseBody");
   if(!body) return;
   /* the verse the owner chose for the strip under the album */
   var html='<span class="dv-label">'+t("آية","A Verse")+'</span>'+
-    '<p class="dv-text" dir="rtl" lang="ar">﴿ يَا أَيُّهَا الْإِنسَانُ مَا غَرَّكَ بِرَبِّكَ الْكَرِيمِ ۝ الَّذِي خَلَقَكَ فَسَوَّاكَ فَعَدَلَكَ ﴾</p>';
-  if(LANG==="en") html+='<p class="dv-meaning">O mankind, what has deceived you concerning your Lord, the Generous, Who created you, proportioned you, and balanced you.</p>';
-  html+='<p class="dv-source">'+t("سورة الانفطار — الآيتان ٦-٧","Qur'an 82:6-7 (Al-Infitar)")+'</p>';
+    '<p class="dv-text" dir="rtl" lang="ar">﴿ وَقُلِ اعْمَلُوا فَسَيَرَى اللَّهُ عَمَلَكُمْ وَرَسُولُهُ وَالْمُؤْمِنُونَ ﴾</p>';
+  if(LANG==="en") html+='<p class="dv-meaning">And say, "Do [as you will], for Allah will see your deeds, and [so will] His Messenger and the believers."</p>';
+  html+='<p class="dv-source">'+t("سورة التوبة — الآية ١٠٥","Qur'an 9:105 (At-Tawbah)")+'</p>';
   body.innerHTML=html;
   var sw=document.getElementById("dailyVerseSwitch");
   if(sw) sw.setAttribute("aria-checked",SHOW_DAILY_VERSE?"true":"false");
-  /* the listen button/player live outside dv-body so repainting the
-     verse (language switch, returning to the tab) never kills playback;
-     only their labels are refreshed here */
-  var lb=document.getElementById("verseListenLabel");
-  if(lb) lb.textContent=versePlayerOpen
-    ? t("إخفاء المشغّل","Hide player")
-    : t("اسمعها بصوت المنشاوي","Listen — El-Minshawi");
-  var note=document.getElementById("versePlayerNote");
-  if(note) note.textContent=t("التسجيل من يوتيوب","Recording via YouTube");
-  var link=document.getElementById("versePlayerLink");
-  if(link) link.textContent=t("افتح على يوتيوب","Open on YouTube");
 }
-document.getElementById("verseListenBtn").addEventListener("click",function(){
-  versePlayerOpen=!versePlayerOpen;
-  var player=document.getElementById("versePlayer");
-  var frame=document.getElementById("versePlayerFrame");
-  if(versePlayerOpen){
-    /* don't let the surah player and this recording overlap */
-    if(typeof quranAudio!=="undefined" && quranAudio && !quranAudio.paused) quranAudio.pause();
-    var ifr=document.createElement("iframe");
-    ifr.src="https://www.youtube.com/embed/umcWOmvOPI8?autoplay=1&rel=0";
-    ifr.title=t("يا أيها الإنسان ما غرك بربك الكريم — الشيخ المنشاوي",
-      "Al-Infitar 6-7 — Sheikh El-Minshawi");
-    ifr.setAttribute("allow","accelerometer; autoplay; encrypted-media; picture-in-picture");
-    ifr.setAttribute("allowfullscreen","");
-    ifr.setAttribute("referrerpolicy","strict-origin-when-cross-origin");
-    frame.innerHTML="";
-    frame.appendChild(ifr);
-    player.hidden=false;
-  }else{
-    frame.innerHTML="";
-    player.hidden=true;
-  }
-  this.setAttribute("aria-expanded",versePlayerOpen?"true":"false");
-  paintDailyVerse();
-});
 document.getElementById("dailyVerseSwitch").addEventListener("click",function(){
   SHOW_DAILY_VERSE=!SHOW_DAILY_VERSE;
   try{ localStorage.setItem("welldone-daily-verse",SHOW_DAILY_VERSE?"1":"0"); }catch(e){}
